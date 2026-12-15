@@ -1,0 +1,19 @@
+/* Barrage: the plain-HTML text below the game (what it is, how to play, who made it). Sizes are in px
+   and clamp(), not rem: 1 rem here is tied to the game's height and shrinks to nothing on a phone. */
+.about {
+  box-sizing: border-box; max-width: 720px; margin: 0 auto; padding: 56px 24px 72px;
+  font-size: clamp(16px, 0.5vw + 14px, 19px); line-height: 1.65; color: var(--ink);
+}
+.about h1 { margin: 0 0 20px; font-size: 1.9em; font-weight: 900; line-height: 1.2; color: var(--gold); }
+.about h2 { margin: 36px 0 12px; font-size: 1.3em; font-weight: 800; }
+.about p, .about ol { margin: 0 0 16px; }
+.about ol { padding-left: 1.4em; }
+.about li { margin-bottom: 10px; }
+.about strong { color: var(--ink); }
+.about kbd {
+  display: inline-block; min-width: 1.3em; padding: 0 0.35em; box-sizing: border-box; text-align: center;
+  font: 700 0.9em var(--font); color: var(--ink); background: var(--glass-hi);
+  border: 1px solid var(--line); border-radius: 0.35em;
+}
+.about a { color: var(--gold); text-underline-offset: 0.18em; }
+.about a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
