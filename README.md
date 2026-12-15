@@ -78,7 +78,7 @@ them is. A repo test keeps every code file under 200 lines and keeps the game fr
 ## Project layout
 
 ```
-index.html        the game: one full-window canvas that loads src/main.js
+index.html        the game (one full-window canvas that loads src/main.js) and the text below it
 src/main.js       boot, game loop (fixed 1/60 s logic step, rAF render), screen routing
 src/core/         rules and simulation: rng, terrain mask and generator, levels, physics,
                   soldiers, weapons, turns, AI. Pure: no DOM, randomness and time passed in

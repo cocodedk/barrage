@@ -36,10 +36,12 @@ test('src/core and src/fx stay pure: no window, document, Math.random or Date.no
 });
 
 // index.html may name its own public address in metadata the browser never fetches: name/property
-// <meta> tags, rel="canonical" and the JSON-LD block. Any other external URL would be a request.
+// <meta> tags, rel="canonical" and the JSON-LD block. The one link to the author's site is also inert:
+// the browser follows it only when a visitor clicks. Any other external URL would be a request.
 const INERT = [
   /<meta (?:name|property)="[^"]*" content="[^"]*">/g,
   /<link rel="canonical" href="[^"]*">/g,
+  /<a href="https:\/\/cocode\.dk\/">/g,
   /<script type="application\/ld\+json">[\s\S]*?<\/script>/g,
 ];
 
@@ -50,4 +52,12 @@ test('index.html and src contain no external URLs', () => {
     if (f.endsWith('index.html')) for (const re of INERT) text = text.replace(re, '');
     for (const s of SCHEME) assert.ok(!text.includes(s), `${f} contains ${s}`);
   }
+});
+
+test('index.html carries 150 to 300 words of static text and links to cocode.dk', () => {
+  const html = readFileSync(join(root, 'index.html'), 'utf8');
+  const about = html.match(/<main class="about">([\s\S]*?)<\/main>/)?.[1] ?? '';
+  const words = about.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  assert.ok(words >= 150 && words <= 300, `${words} words in the about section`);
+  assert.ok(about.includes('<a href="https://cocode.dk/">'), 'the about section links to cocode.dk');
 });
