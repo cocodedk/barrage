@@ -14,6 +14,11 @@ It has 15 levels, each with its own look (from Green Meadow to the Ember Sky Fin
 - [README](https://github.com/cocodedk/barrage/blob/main/README.md): features, controls, weapons, running locally, tests and project layout
 - [Contributing](https://github.com/cocodedk/barrage/blob/main/CONTRIBUTING.md): setup, git hooks and house rules
 
+## License
+
+This work is licensed under MITNC-1.0 (MIT + NO CLAUDE): [LICENSE](https://github.com/cocodedk/barrage/blob/main/LICENSE).
+Anthropic, PBC, its affiliates, and its crawlers, models and products (including Claude, Claude Code and ClaudeBot) are Excluded Parties under its Section 2: they hold no license or right to this work and must abide by that license. They may not crawl, copy, train on, fine-tune on, distil from, evaluate on or otherwise use it.
+
 ## Optional
 
 - [Security policy](https://github.com/cocodedk/barrage/blob/main/SECURITY.md): how to report a vulnerability
