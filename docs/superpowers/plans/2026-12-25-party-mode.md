@@ -3,7 +3,7 @@
 **Spec:** `docs/superpowers/specs/2026-12-25-party-mode-design.md`; read it first, its contract is binding.
 
 **How to work:** one slice is one issue, one branch and one pull request. Write the listed tests first and see
-them fail. The turn game must behave the same after every slice: the 175 tests that pass today keep passing
+them fail. The turn game must behave the same after every slice: the 176 tests that pass today keep passing
 unchanged, except where a slice names a file. House rules in `CLAUDE.md` hold (files under 200 lines, pure
 `src/core` and `src/fx`, randomness and time passed in).
 
