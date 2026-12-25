@@ -4,11 +4,12 @@ import { weaponById, fireWeapon } from '../weapons.js';
 import { MIN_POWER } from '../turns.js';
 import { clamp } from '../math.js';
 
+const DEFAULT_WEAPON = 'bazooka'; // never runs out
 export const MIN_LOCK = 1; // s; a shotgun blast ends at once and could fire as fast as a thumb taps
 
 // stock: uses left of the limited weapons; the other four are unlimited.
 export const newHands = () => ({
-  weapon: 'bazooka', stock: { airstrike: 0, dynamite: 0 }, power: 0, aiming: false, markerX: null, lockLeft: 0,
+  weapon: DEFAULT_WEAPON, stock: { airstrike: 0, dynamite: 0 }, power: 0, aiming: false, markerX: null, lockLeft: 0,
 });
 
 // Are his hands tied? They are under a parachute, and while anything his last shot put into the
@@ -41,9 +42,10 @@ export function stepHands(world, u, input, dt) {
   hands.lockLeft = Math.max(0, hands.lockLeft - dt);
   Object.assign(hands, { aiming: false, power: 0, markerX: null });
   if (!u.alive || locked(world, u)) return;
-  const w = weaponById(input.weapon) ?? weaponById(hands.weapon);
+  const w = weaponById(hands.stock[input.weapon] === 0 ? null : input.weapon) ?? weaponById(hands.weapon);
   hands.weapon = w.id;
   if (!takeAim(world, u, w, input.aim) || !input.fire) return;
   fireWeapon(world, u, w, Math.max(MIN_POWER, hands.power), { x: hands.markerX });
   hands.lockLeft = MIN_LOCK;
+  if (w.id in hands.stock && --hands.stock[w.id] === 0) hands.weapon = DEFAULT_WEAPON;
 }

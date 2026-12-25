@@ -8,10 +8,12 @@ import { standing, runLive, everyone } from './helpers.js';
 const UP = Math.PI * 0.5;
 const PULL = { a: 1, p: 0.5 };
 
-// One soldier per team; [world, the first one].
+// One soldier per team, the first with a stock of every limited weapon; [world, the first one].
 function alone() {
   const world = standing();
-  return [world, everyone(world)[0]];
+  const [u] = everyone(world);
+  u.hands.stock = { airstrike: 2, dynamite: 2 };
+  return [world, u];
 }
 const fires = (world) => eventsOf(world, 'fire').length;
 

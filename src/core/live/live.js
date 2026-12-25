@@ -8,6 +8,7 @@ import { TEAM_COLORS } from '../world.js';
 import { newHands, stepHands } from './hands.js';
 import { stepDrop } from './drop.js';
 import { startingLives, enter, stepLives } from './lives.js';
+import { firstCrate, stepCrates } from './crates.js';
 import { calmWind, stepWind, stepTide } from './tide.js';
 
 const TEAM_NAMES = ['Blue', 'Red'];
@@ -28,7 +29,7 @@ export function createLive(level, players, rng) {
     liquidY: level.liquid.y, teams, projectiles: [], events: [], winner: null,
     live: {
       phase: 'fight', time: 0, lives: startingLives(teams), waiting: [], crates: [], stats: {},
-      nextWind: calmWind(),
+      nextWind: calmWind(), nextCrate: firstCrate(),
     },
   };
   for (const u of soldiers) enter(world, u, rng);
@@ -60,5 +61,6 @@ export function stepLive(world, dt, inputs, rng) {
   resolveDeaths(world);
   for (const u of units) stepHands(world, u, inputOf(u), dt);
   stepProjectiles(world, dt, rng);
+  stepCrates(world, dt, rng);
   stepLives(world, dt, rng);
 }
