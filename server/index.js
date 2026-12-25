@@ -4,11 +4,12 @@ import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { WebSocketServer } from 'ws';
 import { createRelay } from './relay.js';
+import { startHeartbeat } from './heartbeat.js';
 import { baseUrl } from './lan.js';
 import { qrSvg } from './qr.js';
 import {
   DEFAULT_PORT, PORT_ENV, LOCALHOST, SITE_ROOT, QR_PATH, SCREEN_PATH, SOURCE_DIR, FILES,
-  CONTENT_TYPES, CONTENT_TYPE_BINARY, HTTP_STATUS, WS_PATH,
+  CONTENT_TYPES, CONTENT_TYPE_BINARY, HTTP_STATUS, WS_PATH, FRAME_MAX_BYTES, HEARTBEAT_MS,
 } from './constants.js';
 
 /** The file under root a request path may read, or null when it is not on the allow-list. */
@@ -25,7 +26,7 @@ async function readSite(root, pathname) {
 }
 
 /** The party pages, the join QR code and the WebSocket relay on one port. */
-export function startServer({ port = DEFAULT_PORT, root = SITE_ROOT } = {}) {
+export function startServer({ port = DEFAULT_PORT, root = SITE_ROOT, heartbeatMs = HEARTBEAT_MS } = {}) {
   const dir = path.resolve(root);
   let base;
   const server = http.createServer(async (req, res) => {
@@ -39,7 +40,8 @@ export function startServer({ port = DEFAULT_PORT, root = SITE_ROOT } = {}) {
       res.writeHead(HTTP_STATUS.NOT_FOUND).end();
     }
   });
-  const wss = new WebSocketServer({ server, path: WS_PATH });
+  const wss = new WebSocketServer({ server, path: WS_PATH, maxPayload: FRAME_MAX_BYTES });
+  const heartbeat = startHeartbeat(wss, heartbeatMs);
 
   return new Promise((resolve) => server.listen(port, () => {
     const actual = server.address().port;
@@ -49,6 +51,7 @@ export function startServer({ port = DEFAULT_PORT, root = SITE_ROOT } = {}) {
       url: `http://${LOCALHOST}:${actual}`,
       base,
       close() {
+        clearInterval(heartbeat);
         for (const client of wss.clients) client.terminate();
         wss.close();
         server.closeAllConnections();

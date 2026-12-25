@@ -28,7 +28,9 @@ export const CONTENT_TYPE_BINARY = 'application/octet-stream';
 export const HTTP_STATUS = { OK: 200, NOT_FOUND: 404 };
 
 export const WS_PATH = '/ws';
-export const MESSAGE_MAX_BYTES = 1024;
+export const MESSAGE_MAX_BYTES = 1024; // a longer message is dropped
+export const FRAME_MAX_BYTES = 64 * 1024; // a longer frame closes its socket before it fills the memory
+export const HEARTBEAT_MS = 3000; // a client that goes silent is cut one to two beats later
 export const TEAMS = [0, 1];
 export const MAX_PER_TEAM = 4;
 export const NAME_MAX = 12;

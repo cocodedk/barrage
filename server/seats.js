@@ -29,7 +29,6 @@ export function createSeats() {
 
   function drop(seat) {
     seat.ws = null;
-    seat.master = false;
     seat.droppedAt = ++drops;
   }
 

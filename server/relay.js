@@ -34,8 +34,8 @@ export function createRelay(url) {
   }
 
   const handlers = {
-    [MSG.SCREEN](ws, me) {
-      if (ws === screen || seatOf(ws, me)) return;
+    [MSG.SCREEN](ws) {
+      if (ws === screen) return;
       if (screen) return send(ws, MSG.REFUSED, { reason: REFUSAL.SCREEN_TAKEN });
       screen = ws;
       send(ws, MSG.READY, { url });

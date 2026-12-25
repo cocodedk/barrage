@@ -39,7 +39,7 @@ test('a joining phone gets an id, a token, its team and the game master role', a
   const phone = await join(await openScreen(), 'Ann', 1);
   const { id, token, ...rest } = phone.reply;
   assert.ok(Number.isInteger(id));
-  assert.ok(token.length > 0);
+  assert.match(token, /^[0-9a-f-]{36}$/); // random, so no phone can guess another's
   assert.deepEqual(rest, { type: 'joined', team: 1, master: true });
 });
 
@@ -93,6 +93,29 @@ test('a token takes its seat over from a socket that never closed', async () => 
   assert.equal(again.reply.id, old.reply.id);
   again.send('jump');
   assert.deepEqual(await screen.next(), { type: 'jump', id: old.reply.id }); // no 'left' before it
+});
+
+test('a socket that lost its seat to a token is closed', async () => {
+  const screen = await openScreen();
+  const old = await join(screen);
+  const closed = old.closed();
+  await join(screen, 'Ann', 0, old.reply.token);
+  await closed;
+});
+
+test('a phone that joins twice keeps its one seat', async () => {
+  const screen = await openScreen();
+  const phone = await join(screen);
+  phone.send('join', { name: 'Ann', team: 1 });
+  phone.send('jump');
+  assert.deepEqual(await screen.next(), { type: 'jump', id: phone.reply.id });
+});
+
+test('the screen cannot take a seat', async () => {
+  const screen = await openScreen();
+  screen.send('join', { name: 'Ann', team: 0 });
+  const phone = await join(screen);
+  assert.equal(phone.notice.id, phone.reply.id); // nothing reached the screen before it
 });
 
 test('a newcomer to a full team takes the seat of the phone that dropped first', async () => {

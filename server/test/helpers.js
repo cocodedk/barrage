@@ -6,15 +6,15 @@ import { startServer } from '../index.js';
 
 const REPLY_MS = 1000; // a missing message fails the test instead of hanging it
 
-/** A fresh server for every test; returns the tools to talk to it over real sockets. */
-export function party() {
+/** A fresh server for every test, started with `options`; returns the tools to talk to it over real sockets. */
+export function party(options) {
   let server;
-  beforeEach(async () => { server = await startServer({ port: 0 }); });
+  beforeEach(async () => { server = await startServer({ port: 0, ...options }); });
   afterEach(() => server.close());
 
   /** A socket whose messages are read one at a time, in the order they arrived. */
-  async function connect() {
-    const ws = new WebSocket(`${server.url.replace('http', 'ws')}/ws`);
+  async function connect(wsOptions) {
+    const ws = new WebSocket(`${server.url.replace('http', 'ws')}/ws`, wsOptions);
     const inbox = [];
     let wake = () => {};
     ws.on('message', (data) => { inbox.push(JSON.parse(data)); wake(); });
@@ -22,6 +22,8 @@ export function party() {
     return {
       ws,
       send: (type, payload) => ws.send(JSON.stringify({ type, ...payload })),
+      /** The code the socket is closed with. */
+      closed: async () => (await once(ws, 'close', { signal: AbortSignal.timeout(REPLY_MS) }))[0],
       async next() {
         if (!inbox.length) {
           await new Promise((resolve, reject) => {
@@ -42,8 +44,8 @@ export function party() {
   }
 
   /** Joins a phone and takes the screen's notice of it; `reply` is what the phone was told. */
-  async function join(screen, name = 'Ann', team = 0, token) {
-    const phone = await connect();
+  async function join(screen, name = 'Ann', team = 0, token, wsOptions) {
+    const phone = await connect(wsOptions);
     phone.send('join', { name, team, token });
     phone.reply = await phone.next();
     assert.equal(phone.reply.type, 'joined');

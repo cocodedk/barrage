@@ -100,6 +100,20 @@ test('a message over 1 KB is dropped', async () => {
   assert.equal((await screen.next()).type, 'jump');
 });
 
+test('a frame far over the limit closes the socket before it is read in', async () => {
+  const { other } = await duo();
+  other.ws.send(Buffer.alloc(1024 * 1024));
+  assert.equal(await other.closed(), 1009); // "message too big"
+});
+
+test('a broken WebSocket frame only closes its own socket', async () => {
+  const { screen, master, other } = await duo();
+  other.ws._socket.write(Buffer.from([0xff, 0xff])); // reserved bits set
+  assert.deepEqual(await screen.next(), { type: 'left', id: other.reply.id });
+  master.send('jump');
+  assert.equal((await screen.next()).type, 'jump');
+});
+
 const BROKEN = ['not json', 'null', '7', '[]', '{}', '{"type":"toString"}', '{"type":{"toString":1,"valueOf":1}}'];
 test('a broken message is dropped', async () => {
   const { screen, other } = await duo();
