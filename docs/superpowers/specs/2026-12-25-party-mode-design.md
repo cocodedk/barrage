@@ -1,6 +1,6 @@
 # Party mode: design
 
-Date: 2026-12-25. Status: draft, waiting for the three answers under "Waiting for Babak".
+Date: 2026-12-25. Status: draft, waiting for the two answers under "Waiting for Babak".
 
 ## Goal
 
@@ -16,18 +16,18 @@ soldier on the screen, and a match ends with a story worth retelling.
 - Real time, no turns.
 - The only wait: a player's last shot must end before he can adjust his aim, change weapon or shoot again.
 - It needs drama.
+- A dead soldier parachutes back in after 3 s for as long as his team has shared lives left. When they run out,
+  death is final.
 
 ## Waiting for Babak
 
 These rules decide what a player can reach, so they are his. The plan is written for the proposed answer; the
 slice that depends on each one does not start before he has answered.
 
-1. **Death.** Proposed: a dead soldier parachutes back in after 3 s for as long as his team has shared lives
-   left. When they run out, death is final. Nobody sits out for long, and the end is still brutal. (Slice 3)
-2. **Airstrike and dynamite.** Proposed: they come only from crates that parachute in, one use each; the other
+1. **Airstrike and dynamite.** Proposed: they come only from crates that parachute in, one use each; the other
    four weapons are unlimited. In real time an airstrike is over in 1.1 s, so unlimited airstrikes would beat
    everything else. (Slice 5)
-3. **Levels.** Proposed: every round is on a random level out of all 15, whatever the campaign has unlocked.
+2. **Levels.** Proposed: every round is on a random level out of all 15, whatever the campaign has unlocked.
    (Slice 13)
 
 ## Rules

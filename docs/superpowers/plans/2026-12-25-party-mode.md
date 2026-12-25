@@ -37,7 +37,7 @@ The core, network and drawing lanes share no files and run side by side. **First
   and jumping are not; the lock lasts through bomblets, missiles and fuse, and at least 1 s for the shotgun; a
   shell that leaves the world unlocks; bad input (NaN, unknown weapon) changes nothing.
 
-### 3. Lives and parachutes (needs answer 1)
+### 3. Lives and parachutes
 
 - **Change:** new `src/core/live/lives.js` (shared lives, 3 s wait, winner) and `drop.js` (falling, steering,
   landing). `hurt` ignores a soldier under a parachute. `deathEvent.decisive` is false while his team has lives.
@@ -51,7 +51,7 @@ The core, network and drawing lanes share no files and run side by side. **First
 - **Tests:** a round where nobody shoots ends by itself; a soldier standing on the ground drowns when the
   surface reaches him; wind is announced 2 s before it changes; a seed gives the same winds.
 
-### 5. Crates (needs answer 2)
+### 5. Crates (needs answer 1)
 
 - **Change:** new `src/core/live/crates.js`: every 20 s one crate falls on dry ground with an airstrike, a
   dynamite or 50 HP. Touching it takes it.
@@ -112,7 +112,7 @@ The core, network and drawing lanes share no files and run side by side. **First
 - **Tests:** five callouts at once show the biggest first and drop stale ones; slow motion happens once a round;
   every buzz goes only to the phones it is meant for.
 
-### 13. The match (needs answer 3)
+### 13. The match (needs answer 2)
 
 - **Change:** best of three on different levels, countdown, pause, podium, three awards, play again.
 - **Tests:** two wins end the match; a draw is replayed; no level repeats within a match; awards follow the
