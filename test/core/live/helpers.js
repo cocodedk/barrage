@@ -20,7 +20,7 @@ export function standing(sizes) {
   const world = party(sizes);
   setFloor(world, GROUND);
   everyone(world).forEach((u, i) => {
-    Object.assign(u, { x: 400 + 200 * i, y: GROUND - 1, peakY: GROUND - 1, onGround: true });
+    Object.assign(u, { x: 400 + 200 * i, y: GROUND - 1, peakY: GROUND - 1, onGround: true, chute: false });
   });
   world.events.length = 0;
   return world;

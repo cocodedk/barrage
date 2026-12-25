@@ -11,8 +11,10 @@ export const newHands = () => ({
   weapon: 'bazooka', stock: { airstrike: 0, dynamite: 0 }, power: 0, aiming: false, markerX: null, lockLeft: 0,
 });
 
-// Is his last shot still going on? It is while anything it put into the world is left.
-export const locked = (world, u) => u.hands.lockLeft > 0 || world.projectiles.some((p) => p.by === u.id);
+// Are his hands tied? They are under a parachute, and while anything his last shot put into the
+// world is left.
+export const locked = (world, u) =>
+  u.chute || u.hands.lockLeft > 0 || world.projectiles.some((p) => p.by === u.id);
 
 // Aim weapon `w` along a finished pull: { x } marks a spot for the airstrike, { a, p } is an angle
 // and a power for the rest. Returns false, changing nothing, if `aim` is no such pull.
