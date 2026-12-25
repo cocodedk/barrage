@@ -153,3 +153,11 @@ test('a tab that was about to dial again stops when another tab took the soldier
   first.wait(RETRY_MS);
   assert.deepEqual([first.heard.at(-1), first.lines.length], ['elsewhere', 1]);
 });
+
+test('a lost line is said once, not again when it is dialled', (t) => {
+  const p = joined(t);
+  p.heard.length = 0;
+  p.line().close();
+  p.wait(RETRY_MS);
+  assert.deepEqual(p.heard, ['lost']);
+});

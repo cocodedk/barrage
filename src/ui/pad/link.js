@@ -58,14 +58,15 @@ export function createLink({ dial, memory, hear }) {
   }
 
   // Two tabs that both dialled again would throw each other out for ever.
+  const taken = () => memory.token() && !memory.mine();
   function stay() {
-    const taken = memory.token() && !memory.mine();
-    hear({ type: taken ? 'elsewhere' : 'lost' });
-    return !taken;
+    hear({ type: taken() ? 'elsewhere' : 'lost' });
+    return !taken();
   }
 
   function again() {
-    if (stay()) connect();
+    if (taken()) hear({ type: 'elsewhere' });
+    else connect();
   }
 
   function hangUp() {
@@ -101,7 +102,7 @@ export function createLink({ dial, memory, hear }) {
     wake() {
       if (!met) return;
       hangUp();
-      again();
+      if (stay()) connect();
     },
   };
 }
