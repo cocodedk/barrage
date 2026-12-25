@@ -25,6 +25,7 @@ soldier on the screen, and a match ends with a story worth retelling.
 - A player who joins during a round brings his own three lives to his team.
 - The controls on the phone must be easy, clean and beautiful.
 - Played only at home, on one Wi-Fi network.
+- Who is on which team must be plain at a glance: name tags in the team's colour, players only lighter or darker.
 
 ## Rules
 
