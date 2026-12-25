@@ -1,10 +1,11 @@
 // The renderer. createView bakes everything static for a level (sky, parallax, terrain);
 // drawFrame draws one frame of world + fx through the camera, then the HUD.
-//   createView(canvas, level, world) -> view
+//   createView(canvas, level, world, keepBake, party) -> view
 //   drawFrame(view, world, fx, camera, t)   t: seconds, any monotonic clock
 //   view.onCrater(x, y, r)                  cut a crater the core already carved
 //   replayTerrain(view)                     same seed again: restore the kept bake, no re-bake
 //   warmFrame(view, world, fx, camera)      draw one unseen frame, so the first real one is not slow
+//   view.onDrop(unitId)                     ring a party soldier who drops in
 //   view.cursor = { x, y } | null           airstrike target (world px), from the input layer
 // The canvas is sized to its CSS box; the 1920 x 1080 world is letterboxed into it, and the
 // backing store never exceeds 1:1 with the world (Pi 4 fill rate).
@@ -24,15 +25,20 @@ import { drawFx, drawFlashTint } from './fx-view.js';
 import { drawHud } from './hud.js';
 
 // keepBake: hold a copy of the fresh terrain bake so replayTerrain can restore it (the title battle).
-export function createView(canvas, level, world, keepBake = false) {
+// party: { hud, locked } of a party world. hud(ctx, world, state, t) replaces the turn game's HUD
+// (state is the view's v.hud); locked(world, unit) says whose aim is hidden while his shot runs.
+export function createView(canvas, level, world, keepBake = false, { hud = drawHud, locked } = {}) {
   const look = lookFor(level);
   const v = {
     canvas, ctx: canvas.getContext('2d'), level, look,
     sky: buildSky(level, look), low: level.pixel ? makeCanvas(W / 4, H / 4) : null,
     lastT: null, now: 0, showHud: true, fit: { css: '', s: 1, ox: 0, oy: 0 },
+    drawHud: hud, locked,
+    drops: new Map(), // unit id -> age of his drop ring; not reset by warmFrame, so the first drops count
     cursor: null, // { x, y } airstrike target, set by the input layer; null hides the marker
   };
   v.onCrater = (x, y, r) => cutTerrain(v.terrain, x, y, r, level, look, v.now);
+  v.onDrop = (unit) => v.drops.set(unit, 0);
   rebuildTerrain(v, world, keepBake);
   return v;
 }
@@ -146,7 +152,7 @@ function backdrop(g, v, world, cam, fx, t) {
   drawLayers(g, v.layers, cam, t, (i, x0, y0) => i === 0 && drawFlourishes(g, v, world, t, 'far', x0, y0));
   drawFlourishes(g, v, world, t, 'mid');
   drawTerrain(g, v.terrain, v.look, t);
-  drawLiquid(g, v.level, v.look, t);
+  drawLiquid(g, v.level, v.look, world.liquidY, t);
   g.restore();
 }
 
@@ -184,5 +190,5 @@ export function drawFrame(v, world, fx, cam, t = 0) {
   drawFlourishes(ctx, v, world, t, 'screen');
   drawFlashTint(ctx, fx);
   ctx.restore();
-  if (v.showHud) drawHud(ctx, world, v.hud, t);
+  if (v.showHud) v.drawHud(ctx, world, v.hud, t);
 }
