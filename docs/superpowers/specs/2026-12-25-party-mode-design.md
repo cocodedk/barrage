@@ -1,6 +1,6 @@
 # Party mode: design
 
-Date: 2026-12-25. Status: draft, waiting for the one answer under "Waiting for Babak".
+Date: 2026-12-25. Status: every game rule is decided.
 
 ## Goal
 
@@ -21,12 +21,8 @@ soldier on the screen, and a match ends with a story worth retelling.
 - Airstrikes and dynamite come only from crates that parachute in, one use each; the other four weapons are
   unlimited ("airstrikes must be limited, else there is no fun"). In real time an airstrike is over in 1.1 s, so
   unlimited ones would beat everything else.
-
-## Waiting for Babak
-
-This rule decides what a player can reach, so it is his. Slice 13 does not start before he has answered.
-
-- **Levels.** Proposed: every round is on a random level out of all 15, whatever the campaign has unlocked.
+- Every round is on a random level out of all 15, whatever the campaign has unlocked.
+- The controls on the phone must be easy, clean and beautiful.
 
 ## Rules
 
@@ -89,24 +85,35 @@ camera shows the whole battlefield, because eight people need to see eight soldi
 
 ## Phone
 
-Two thumbs, landscape; in portrait the same parts stack. The phone never shows the battlefield.
+Easy, clean and beautiful is a requirement, not a finish. The test for easy: someone who has never seen the game
+joins and hits the ground with a first shot within 20 seconds, with nobody explaining.
 
-- **Left thumb:** walk left, walk right, jump.
+**Joining.** A name field and two big team buttons. Tapping a team joins; there is no third step.
+
+**Fighting.** Two thumbs, landscape; in portrait the same parts stack. The phone never shows the battlefield, and
+nothing on it has to be read during a fight.
+
+- **Left thumb:** walk left, walk right, jump. Three round buttons.
 - **Right thumb:** a slingshot. Drag anywhere in the area: the opposite of the pull is the aim, its length is
-  the power, letting go fires. Back to the middle and let go cancels. Aim and power show live on the big
-  screen, so everyone sees what is coming.
+  the power, letting go fires. Back to the middle and let go cancels. A glowing band follows the thumb, and aim
+  and power show live on the big screen, so everyone sees what is coming.
+- **Weapons:** one row of the game's own icons. Airstrike and dynamite appear only while you hold one.
 - **Per weapon:** shotgun and dynamite ignore power (dynamite fires on a tap). For the airstrike the area turns
   into a strip as wide as the world: slide to place the marker, let go to strike.
-- **Top strip:** name, HP, team lives, and the weapons with their stock.
-- **Locked:** the area shows SHELL IN THE AIR and takes no aim. A thumb already down starts aiming when the
-  lock ends.
-- **Dead:** the seconds until you drop in, or OUT.
+- **Health:** one bar along the top edge. Names, lives, clock and score are on the big screen only.
+- **Locked:** the area dims and a ring pulses; it bursts open with a tick of vibration the moment the shot has ended.
+  A thumb already down starts aiming then.
+- **Dead:** the controls fade out and the seconds until you drop in fill the screen, or OUT.
+
+**Look.** One dark background lit by your soldier's own colour, one accent, system font, generous empty space.
+Buttons are at least 64 px, and every touch answers at once with light and a tick of vibration. No menus, no
+scrolling, no settings.
 
 The slingshot replaces the turn game's hold-to-charge because it sends a finished angle and power: Wi-Fi delay
 cannot change how hard you shoot.
 
-The first phone to join is game master and also has Start, Pause and Play again. When it leaves, the next one
-in join order takes over.
+The first phone to join is game master and also has Start and Play again between fights and one small Pause
+during them. When it leaves, the next one in join order takes over.
 
 ## Architecture
 
@@ -162,7 +169,7 @@ back through its token.
   (Chromium 76) is too old for the game's code.
 - Phones: Android Chrome. Plain HTTP on the home network rules out the screen wake lock, so a phone may go dark
   while its player is dead; it rejoins by itself when it wakes.
-- 60 fps on the Pi 4 with eight players firing is not proven. Slice 11 measures it, and slice 14 tunes it.
+- 60 fps on the Pi 4 with eight players firing is not proven. Slice 12 measures it, and slice 15 tunes it.
 
 ## Out of scope
 

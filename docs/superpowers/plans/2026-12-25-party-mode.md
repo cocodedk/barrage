@@ -11,12 +11,12 @@ unchanged, except where a slice names a file. House rules in `CLAUDE.md` hold (f
 
 ```
  core      1 credit ─ 2 real-time step ─ 3 lives ─ then 4 tide and wind, 5 crates, 6 callouts, in any order
- network   7 file server ─ 8 relay ─ 9 phone
- screen    10 many soldiers drawn ─ 11 big screen ─ 12 drama ─ 13 match ─ 14 TV and tuning
+ network   7 file server ─ 8 relay;  9 phone controls;  then 10 phone joins
+ screen    11 many soldiers drawn ─ 12 big screen ─ 13 drama ─ 14 match ─ 15 TV and tuning
 ```
 
-The core, network and drawing lanes share no files and run side by side. **First playable: slice 11**, which needs
-1, 2, 3 and 7 to 10. Play it with real people there, before building the drama on top.
+The core, network and drawing lanes share no files and run side by side. **First playable: slice 12**, which needs
+1, 2, 3 and 7 to 11. Play it with real people there, before building the drama on top.
 
 ## Slices
 
@@ -79,16 +79,24 @@ The core, network and drawing lanes share no files and run side by side. **First
   another or as the screen; the same token gets the same soldier; the ninth phone and the second screen are
   refused; an oversized or broken message is dropped; the next phone becomes game master when the first leaves.
 
-### 9. The phone
+### 9. The phone's controls
 
-- **Change:** `pad.html`, `src/ui/pad/` (join form, slingshot, walk buttons, weapon strip, lock and dead states,
-  rejoin). The slingshot is a pure module: touch points in, `{a, p}` out. WebMCP tools `describe`, `join`,
-  `move`, `choose_weapon` and `fire` use the same code as the buttons.
+- **Change:** `pad.html` and `src/ui/pad/`: walk, jump, slingshot, weapon row, health, and the lock and dead
+  states, built to the "Phone" section of the spec. It runs without a server, so it can be tried alone. The
+  slingshot is a pure module: touch points in, `{a, p}` out.
 - **Tests:** pull direction and length, dead zone cancels, full pull clamps at 1, walk and slingshot work with
-  two pointers at once, a cancelled touch never fires, at most 30 aim messages a second.
-- **Proof:** on the Galaxy A52s: no scrolling or zooming, vibration works, and it rejoins after the screen locks.
+  two pointers at once, a cancelled touch never fires.
+- **Proof:** on the Galaxy A52s: no scrolling or zooming, vibration works. Then Babak tries it on his own phone and
+  approves how it looks and feels, before slice 12 uses it.
 
-### 10. Drawing many soldiers
+### 10. The phone joins
+
+- **Change:** the join screen, sending and receiving messages, game master buttons, rejoin. WebMCP tools
+  `describe`, `join`, `move`, `choose_weapon` and `fire` use the same code as the buttons.
+- **Tests:** tapping a team joins; at most 30 aim messages a second; a dropped phone comes back with its token.
+- **Proof:** on the Galaxy A52s it rejoins after the screen locks.
+
+### 11. Drawing many soldiers
 
 - **Change:** `units-view.js` draws an aim line for a list of soldiers instead of the one active soldier;
   `view.js` takes the HUD as an option; `liquid.js` draws at `world.liquidY`. Party soldiers get their own shade
@@ -96,7 +104,7 @@ The core, network and drawing lanes share no files and run side by side. **First
 - **Tests:** the list holds only the active soldier in a turn game, and every living, unlocked soldier in party
   mode; eight players get eight different shades.
 
-### 11. The big screen: first playable
+### 12. The big screen: first playable
 
 - **Change:** `party.html` and `src/ui/party/`: lobby with QR code and team lists, `match.js` (inputs in,
   `stepLive`, `you` messages out), HUD with lives and clock. WebMCP tools `describe` and `get_state`.
@@ -105,23 +113,23 @@ The core, network and drawing lanes share no files and run side by side. **First
   fire, see the lock, see damage. Then 8 scripted phones firing on the Pi 4, with the frame rate written down.
 - **Then stop and play it** with real people. Adjust the numbers in the spec before going on.
 
-### 12. Drama on the screen and in the hand
+### 13. Drama on the screen and in the hand
 
 - **Change:** `src/fx/announcer.js` (one callout at a time, the biggest first), drums and siren in the audio
   files, dark edges driven by `tension`, slow motion with zoom on the deciding kill, buzz patterns, heartbeat.
 - **Tests:** five callouts at once show the biggest first and drop stale ones; slow motion happens once a round;
   every buzz goes only to the phones it is meant for.
 
-### 13. The match (needs the answer on levels)
+### 14. The match
 
 - **Change:** best of three on different levels, countdown, pause, podium, three awards, play again.
 - **Tests:** two wins end the match; a draw is replayed; no level repeats within a match; awards follow the
   stats, ties included; pause freezes lock, tide and waits.
 
-### 14. On the TV, and tuned
+### 15. On the TV, and tuned
 
 - **Change:** `pi/play.sh`, adapted from `party-games`, puts the party on the TV Pi and puts the kiosk back
-  after. Performance fixes only where slice 11's numbers call for them. `README.md`, `llms.txt` and the level
+  after. Performance fixes only where slice 12's numbers call for them. `README.md`, `llms.txt` and the level
   and player counts in the page metadata are brought up to date.
 - **Proof:** a full match on the TV with real phones at a steady 60 fps, or the measured number and its cause.
 
