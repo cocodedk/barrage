@@ -1,4 +1,4 @@
-// The whole party in a real Chrome: one big screen and two phones, driven only through the WebMCP tools of their
+// The whole party in a real Chrome: one big screen and two phones, driven through the WebMCP tools of their
 // pages. `npm run e2e` in server/; it needs Google Chrome, so it is not part of `node --test`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -62,7 +62,7 @@ test('two phones join, start and fire, and both screens see the lock and the dam
   assert.deepEqual(lobby.players.map((p) => [p.name, p.team]), [['Sara', 'Blue'], ['Ali', 'Red']]);
   assert.equal(lobby.gameMaster, 'Sara');
 
-  await until('the game master cannot start', () => call(sara, 'start'), (a) => a.ok);
+  await sara.getByRole('button', { name: 'Start' }).click(); // the one step the phone has no tool for
   await until('no fight', state, (s) => s.showing === 'fight');
   await until('Sara cannot fire', () => call(sara, 'fire', DOWN), (a) => a.ok); // refused until she has landed
   await until('no lock on the phone', () => call(sara, 'describe'), (d) => d.soldier.locked);
