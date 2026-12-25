@@ -48,10 +48,30 @@
   box-shadow: 0 0 3rem rgba(255, 160, 40, 0.7); animation: ready 1.4s ease-in-out infinite; }
 @keyframes ready { 50% { transform: scale(1.04); } }
 
+/* ---- the countdown, over the battlefield ---- */
+.countdown { background: none; pointer-events: none; }
+.count { font-size: 24rem; line-height: 1; font-weight: 900; color: #fff; -webkit-text-stroke: 1.2rem #10131c;
+  paint-order: stroke fill; text-shadow: 0 1rem 0 #ff8a1e; }
+.pop { animation: pop 1s cubic-bezier(0.2, 1.4, 0.3, 1) both; }
+@keyframes pop { from { opacity: 0; transform: scale(2.4); } 35%, 75% { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.7); } }
+.go { color: var(--gold); text-transform: uppercase; animation: go 0.9s ease-out both; }
+@keyframes go { from { transform: scale(0.6); } 30%, 55% { opacity: 1; transform: none; } to { opacity: 0; visibility: hidden; transform: scale(1.7); } }
+
 /* ---- paused, over, notices ---------------------------------------------- */
 .party-card { gap: 2.2rem; }
 .party-card .screen-title { font-size: 8rem; }
+/* darker above, where the round's own display and the last call shine through */
+.round { background: linear-gradient(180deg, rgba(5, 6, 12, 0.96) 28%, rgba(5, 6, 12, 0.72) 50%, rgba(5, 6, 12, 0.92)); }
 .party-card .banner .sub { font-size: 2.2rem; }
+
+.kicker { margin: 0 0 0.6rem; font-size: 2.4rem; font-weight: 900; letter-spacing: 0.2em; text-transform: uppercase; color: #fff; }
+.score { display: flex; align-items: center; gap: 2rem; margin: 0; font-weight: 900; line-height: 1; }
+.score-side { display: flex; align-items: center; gap: 1.6rem; }
+.score-side:last-child { flex-direction: row-reverse; }
+.score-name { font-size: 3.2rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.score-wins { min-width: 6.4rem; padding: 0.6rem 0 0.8rem; border-radius: 1.2rem; font-size: 5.6rem; text-align: center;
+  background: color-mix(in srgb, var(--team) 62%, #0a0c14); border: 0.2rem solid var(--team); box-shadow: 0 0 2.4rem color-mix(in srgb, var(--team) 55%, transparent); }
+.score-colon { font-size: 4.4rem; color: var(--ink-dim); }
 .winners { display: flex; justify-content: center; gap: 2.6rem; margin-top: 1.8rem; }
 .winner { max-width: 19rem; margin: 0; text-align: center; font-size: 2.2rem; font-weight: 900; }
 .winner figcaption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -63,6 +83,38 @@
 .late .join-card { padding: 0.3rem 0.3rem 0.7rem; border-radius: 1rem; box-shadow: none; }
 .late .qr { width: 11rem; height: 11rem; margin: -0.6rem -0.6rem -0.8rem; }
 .late .address { font-size: 1.5rem; padding: 0 0.7rem; }
+
+/* ---- the podium ---- */
+.podium { justify-content: space-between; gap: 0.8rem; padding: 1.4rem 3rem 1.2rem; background:
+  radial-gradient(ellipse 45% 50% at 50% 42%, color-mix(in srgb, var(--team) 50%, transparent), transparent),
+  linear-gradient(180deg, rgba(5, 6, 12, 0.97) 18%, rgba(5, 6, 12, 0.88) 50%, rgba(5, 6, 12, 0.95)); }
+.podium .banner-title { margin: 0; font-size: 5.4rem; animation: slam 0.7s cubic-bezier(0.2, 1.5, 0.3, 1) both; }
+.podium .score-name { font-size: 2.2rem; }
+.podium .score-wins { min-width: 4rem; padding: 0.2rem 0 0.4rem; border-radius: 0.9rem; font-size: 3.2rem; }
+.podium .score-colon { font-size: 3rem; }
+.podium .late { top: 13rem; bottom: auto; } /* beside the steps, clear of the awards */
+.steps { display: flex; align-items: flex-end; justify-content: center; }
+.step { order: 2; width: 14.6rem; margin: 0; text-align: center; animation: rise 0.6s 0.3s ease both; }
+.step:nth-child(1) { order: 1; } /* the best stands in the middle */
+.step:nth-child(2) { order: 0; }
+.step canvas { display: block; width: 8.4rem; height: 8.4rem; margin: 0 auto -0.3rem; animation: cheer 0.7s ease-in-out infinite alternate; }
+.step:nth-child(even) canvas { animation-delay: -0.35s; }
+.step figcaption { box-sizing: border-box; height: calc(8.6rem - var(--better) * 1rem); padding: 0.9rem 0.2rem 0; border-radius: 0.8rem 0.8rem 0 0;
+  font-size: 1.6rem; font-weight: 800; background: linear-gradient(180deg, color-mix(in srgb, var(--team) 70%, white) 0.5rem,
+  color-mix(in srgb, var(--team) 60%, #0a0c14) 0.5rem, color-mix(in srgb, var(--team) 22%, #0a0c14)); }
+.step-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.65rem; font-weight: 900; }
+.awards { display: flex; justify-content: center; gap: 1.6rem; margin: 0; padding: 0; list-style: none; }
+.award { box-sizing: border-box; width: 28rem; padding: 0.8rem 1.2rem 1rem; text-align: center; border-radius: 1.4rem; background: var(--glass-hi);
+  border: 0.15rem solid color-mix(in srgb, var(--gold) 70%, transparent); animation: slam 0.6s 0.9s cubic-bezier(0.2, 1.5, 0.3, 1) both; }
+.award:nth-child(2) { animation-delay: 1.5s; }
+.award:nth-child(3) { animation-delay: 2.1s; }
+.award-title { margin: 0; font-size: 2rem; font-weight: 900; color: var(--gold); }
+.award-faces { display: flex; justify-content: center; height: 4.8rem; }
+.award-faces canvas { width: 5rem; height: 5rem; min-width: 0; object-fit: contain; margin: 0 -0.3rem; }
+.award-names { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1rem; margin: 0.3rem 0; font-size: 1.9rem; line-height: 1.15; }
+.award-names:has(b + b) { max-height: 2.3em; overflow: hidden; font-size: 1.5rem; } /* two lines, or Play again would leave the screen */
+.award-names b { color: color-mix(in srgb, var(--me) 60%, white); }
+.award-reason { margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.25; color: var(--ink-dim); text-wrap: balance; }
 
 .notice { background: radial-gradient(ellipse at center, rgba(5, 6, 12, 0.8), rgba(5, 6, 12, 0.45)); gap: 3rem; }
 .notice .logo { font-size: 8rem; }
@@ -77,5 +129,5 @@
   background: var(--glass-hi); pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .seat, .next.ready, .winner canvas { animation: none; }
+  .seat, .next.ready, .winner canvas, .step, .step canvas, .award, .pop { animation: none; }
 }

@@ -1,12 +1,12 @@
 // The whole party in a real Chrome: one big screen and two phones, driven through the WebMCP tools of their
-// pages. `npm run e2e` in server/; it needs Google Chrome, so it is not part of `node --test`.
+// pages; ?debug on the big screen lets a test end a round at once. `npm run e2e` in server/; it needs Google Chrome, so it is not part of `node --test`.
 import { once } from 'node:events';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { WebSocket } from 'ws';
 import { startServer } from '../index.js';
-import { MSG, SCREEN_PATH, WS_PATH } from '../constants.js';
+import { MSG, SCREEN_PATH, TEAMS, WS_PATH } from '../constants.js';
 
 const WAIT_MS = 15000;
 const POLL_MS = 50;
@@ -50,22 +50,26 @@ async function party(t) {
     await listed(page, tools);
     return page;
   }
-  const screen = await open(SCREEN_PATH, { width: 1920, height: 1080 }, ['describe', 'get_state']);
+  const screen = await open(`${SCREEN_PATH}?debug`, { width: 1920, height: 1080 }, ['describe', 'get_state']);
   const state = () => call(screen, 'get_state');
   await until('the page is not the big screen', state, (s) => s.address);
   return { server, open, screen, state, errors };
 }
 
-test('two phones join, start and fire, and both screens see the lock and the damage', async (t) => {
-  const { open, state, errors } = await party(t);
-
+// Sara plays Blue and is game master, Ali plays Red. Answers with their pages.
+async function join(open) {
   const phones = [];
   for (const [name, team] of [['Sara', 'blue'], ['Ali', 'red']]) {
     const phone = await open('/', { width: 844, height: 390 }, ['describe', 'join', 'fire', 'run_game']);
     await until(`${name} cannot join`, () => call(phone, 'join', { name, team }), (a) => a.ok);
     phones.push(phone);
   }
-  const [sara] = phones;
+  return phones;
+}
+
+test('two phones join, start and fire, and both screens see the lock and the damage', async (t) => {
+  const { open, state, errors } = await party(t);
+  const [sara] = await join(open);
   const lobby = await until('nobody can start', state, (s) => s.canStart);
   assert.deepEqual(lobby.players.map((p) => [p.name, p.team]), [['Sara', 'Blue'], ['Ali', 'Red']]);
   assert.equal(lobby.gameMaster, 'Sara');
@@ -78,6 +82,43 @@ test('two phones join, start and fire, and both screens see the lock and the dam
   assert.equal(hit.players[0].locked, true);
   await until('no damage on the phone', () => call(sara, 'describe'), (d) => d.soldier.hp < FULL_HP);
   await until('the lock never opens', () => call(sara, 'describe'), (d) => !d.soldier.locked);
+  assert.deepEqual(errors, []);
+});
+
+// Blue wins the round at once, by Sara's hand.
+const winRound = (screen) => screen.evaluate(([blue, red]) => {
+  const { live, teams } = globalThis.__barrage.match.world;
+  live.lives[red] = 0;
+  for (const u of teams[red].units) Object.assign(u, { chute: false, hp: 0, lastHitBy: teams[blue].units[0].id });
+}, TEAMS);
+
+test('a match goes from round to round, ends with awards, and starts over', async (t) => {
+  const { open, screen, state, errors } = await party(t);
+  const [sara, ali] = await join(open);
+  const press = (button) => until(`no ${button} button`, () => call(sara, 'run_game', { button }), (a) => a.ok);
+  const showing = (what) => until(`no ${what}`, state, (s) => s.showing === what);
+  const numbers = async (phone) => (await call(phone, 'describe')).soldier.own_numbers;
+
+  await press('Start');
+  await showing('countdown');
+  await showing('fight');
+  await winRound(screen);
+  const { round, wins, level } = await showing('between');
+  assert.deepEqual([round, wins], [1, { Blue: 1, Red: 0 }]);
+  assert.deepEqual([await numbers(sara), await numbers(ali)], [{ kills: 1, deaths: 0 }, { kills: 0, deaths: 1 }]);
+
+  await press('Next round');
+  const second = await showing('fight');
+  assert.equal(second.round, 2);
+  assert.notEqual(second.level, level);
+  await winRound(screen);
+  const end = await showing('over');
+  assert.deepEqual([end.wins, end.awards.map((a) => [a.title, a.players])], [{ Blue: 2, Red: 0 }, [['Most kills', ['Sara']]]]);
+  assert.deepEqual(await numbers(sara), { kills: 2, deaths: 0 });
+
+  await press('Play again');
+  const again = await showing('countdown');
+  assert.deepEqual([again.round, again.wins, again.awards], [1, { Blue: 0, Red: 0 }, null]);
   assert.deepEqual(errors, []);
 });
 

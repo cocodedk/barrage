@@ -3,7 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng } from '../../src/core/rng.js';
 import { createMatch } from '../../src/ui/party/match.js';
+import { begin, end, soldier } from './match-rig.js';
 import { nextStep } from '../../src/ui/party/lobby.js';
+import { AWARD_TEXT } from '../../src/ui/party/podium.js';
 import { partyTools } from '../../src/ui/party/tools.js';
 
 const ADDRESS = 'the-address';
@@ -42,12 +44,36 @@ test('get_state in a round has its level, lives and winner', async () => {
   assert.equal((await ask(m, 'get_state')).winner, 'draw');
 });
 
+test('get_state follows the match: the round, the rounds won, and the awards at its end', async () => {
+  const m = lobby(0, 1);
+  const kept = async () => {
+    const { round, wins, awards } = await ask(m, 'get_state');
+    return [round, wins, awards];
+  };
+  assert.deepEqual(await kept(), [null, { Blue: 0, Red: 0 }, null]);
+  for (const type of ['start', 'again']) {
+    m.receive({ type });
+    begin(m);
+    soldier(m, 1).lastHitBy = 2;
+    end(m, 1);
+    m.finish();
+    if (type === 'start') assert.deepEqual(await kept(), [1, { Blue: 0, Red: 1 }, null]);
+  }
+  assert.deepEqual(await kept(), [2, { Blue: 0, Red: 2 }, [
+    { title: 'Most kills', players: ['P2'], reason: '2 enemies blown up. Better stay friends.' },
+  ]]);
+});
+
+test('an award counts one of a thing in the singular', () => {
+  assert.match(AWARD_TEXT.kills.reason(1), /^1 enemy /);
+  assert.match(AWARD_TEXT.longest.reason(1), / 1 soldier /);
+});
+
 test('get_state in a fight also knows a player who was away when it began', async () => {
   const m = lobby(0, 1, 1);
   m.receive({ type: 'left', id: 3 });
   m.receive({ type: 'start' });
-  m.enter();
-  m.fight();
+  begin(m);
   const { players } = await ask(m, 'get_state');
   assert.deepEqual([players[2].connected, players[2].state], [false, 'out']);
 });

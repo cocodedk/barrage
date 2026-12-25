@@ -19,7 +19,8 @@ const STEPS = [
   ['Out', { state: 'out', hp: 0 }],
   ['Lobby', { state: 'lobby' }],
   ['Paused', { state: 'paused' }],
-  ['Over', { state: 'over' }],
+  ['Round over', { state: 'between', tally: { kills: 3, deaths: 1 } }],
+  ['Match over', { state: 'over', tally: { kills: 7, deaths: 4 } }],
 ];
 
 // What the big screen would say after `message`.

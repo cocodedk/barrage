@@ -10,7 +10,7 @@ import { createWeaponRow } from './weapon-row.js';
 import { createStage } from './stage.js';
 import { createVeil } from './veil.js';
 import { createMasterButton } from './master.js';
-import { flashFor } from './flash.js';
+import { createFlash } from './flash.js';
 
 const LOW_HP = 25;
 const VIBRATE = { press: TAP_BUZZ, pick: TAP_BUZZ, grab: 10, full: 22, fire: 45, unlock: [16, 40, 28] }; // ms
@@ -50,6 +50,7 @@ export function createPad(root, send) {
   health.setAttribute('aria-valuemax', MAX_HP);
   const canvas = h('canvas', 'pad-stage');
   const veil = createVeil();
+  const flashOf = createFlash();
   let you = null;
 
   const touches = createTouches(send, (what) => {
@@ -129,7 +130,7 @@ export function createPad(root, send) {
         pad.style.setProperty('--me', next.color);
       }
       if (next.state !== you?.state) stage.show(alive);
-      const flash = flashFor(you, next);
+      const flash = flashOf(next);
       if (flash) {
         pad.style.setProperty('--flash', flash);
         replayClass(pad, 'flash');

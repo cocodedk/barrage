@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GONE_COLOR, soldierColor } from '../../src/ui/party-look.js';
-import { BOTH, fighting, join, match, run, soldier, soldiers } from './match-rig.js';
+import { winnersOf } from '../../src/ui/party/cards.js';
+import { BOTH, end, fighting, join, match, run, soldier, soldiers } from './match-rig.js';
 
 test('team mates get different shades, and a seat given up passes its shade on', () => {
   const m = match(join(1, 0), join(2, 0), { type: 'gone', id: 1 }, join(3, 0));
@@ -46,6 +47,15 @@ test('the soldier of a seat given up is grey, so nobody shares his shade', () =>
   m.receive({ type: 'gone', id: 2 });
   m.receive(join(3, 1));
   assert.deepEqual(m.world.teams[1].units.map((u) => u.color), [GONE_COLOR, soldierColor(1, 0)]);
+});
+
+test('who gave up his seat is not among the winners; who only lost his line is', () => {
+  const m = fighting();
+  m.receive(join(3, 1));
+  m.receive({ type: 'gone', id: 2 });
+  m.receive({ type: 'left', id: 3 });
+  end(m, 1);
+  assert.deepEqual(winnersOf(m).map((u) => u.id), [3]);
 });
 
 test('who joins during a round drops in', () => {

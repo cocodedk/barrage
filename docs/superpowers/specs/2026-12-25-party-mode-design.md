@@ -153,14 +153,14 @@ tension(world) -> 0..1
 ```
 
 `world.turn` does not exist in party mode. New events: `drop`, `crate`, `pickup`, `wind`, `tide`, `callout`;
-`death` gains `by`.
+`death` gains `by`, and so do `fire` and `damage` (null for a fall).
 
 ### Messages
 
 | From | To | Message |
 |---|---|---|
 | phone | screen | `join {name, team, token}`, `move {dir}`, `jump`, `weapon {weapon}`, `aim {a, p}` or `{x}` (at most 30/s), `fire {a, p}` or `{x}`, `start`, `pause`, `again` |
-| screen | one phone | `you {hp, weapon, stock, locked, state, wait, lives, master}` on change, `buzz {pattern}` |
+| screen | one phone | `you {hp, weapon, stock, locked, state, wait, lives, master, tally}` on change (`tally {kills, deaths}` only once a round or the match has ended), `buzz {pattern}` |
 | server | screen | `joined`, `left` |
 
 Every message is JSON with its name in the field `type`. The server stamps the sender's id on every message and drops anything over 1 KB. The screen checks every field:

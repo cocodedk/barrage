@@ -1,21 +1,26 @@
 // The party behind the big screen's pictures: who is here, the round they fight, and the "you" message that tells
 // each phone about its own soldier. No DOM; the server's messages come in through receive().
-//   phase: lobby -> loading (the level is baked) -> fight <-> paused -> ending (the last blast) -> over -> loading ...
+//   phase: lobby -> loading (the level is baked) -> countdown -> fight -> ending (the last blast) -> between -> loading
+//   ... until a team has won the match: ending -> over -> loading, a new match. countdown and fight <-> paused.
 import { LEVELS } from '../../core/levels.js';
 import { MAX_HP } from '../../core/units.js';
-import { pick } from '../../core/rng.js';
 import { createLive, joinLive, stepLive, TEAM_NAMES } from '../../core/live/live.js';
 import { locked, newHands } from '../../core/live/hands.js';
+import { bookRound, isDecided, newSeries, nextRound } from '../../core/live/series.js';
+import { newTally } from '../../core/live/stats.js';
 import { GONE_COLOR, soldierColor } from '../party-look.js';
 import { newHand, takeMessage, tickInput } from './hand.js';
 
-// What a phone shows in each phase but the fight, where it depends on the soldier.
-const STATES = { lobby: 'lobby', loading: 'lobby', paused: 'paused', ending: 'over', over: 'over' };
+const COUNTDOWN = 3; // s over the still battlefield, before everybody falls
+const BETWEEN = 6; // s the winner of a round is shown
 const NO_INPUTS = new Map();
+// What a phone shows, but for the countdown, the fight and its last blast: there it depends on the soldier.
+const STATES = { lobby: 'lobby', loading: 'lobby', paused: 'paused', between: 'between', over: 'over' };
 
 export function createMatch(send, rng) {
   const m = {
-    phase: 'lobby', level: null, world: null,
+    phase: 'lobby', level: null, world: null, series: newSeries(),
+    left: 0, // s of the countdown, or until the next round
     players: new Map(), // id -> { id, name, team, seat, color, here, hand, told }, in join order
 
     receive(msg) {
@@ -23,29 +28,35 @@ export function createMatch(send, rng) {
       else if (m.players.has(msg.id)) takeMessage(m.players.get(msg.id).hand, msg);
       if (m.phase !== 'fight') tell(); // in a fight every tick does
     },
-    // The new round's world, or null when a team has emptied since the start.
+    // The new round's world, or null when a team has emptied since the start: from the lobby the match goes on.
     enter() {
       if (!bothTeams()) m.phase = 'lobby';
-      else m.world = createLive(m.level, here(), rng);
+      else {
+        m.world = createLive(m.level, here(), rng);
+        m.world.live.wins = m.series.wins; // for the HUD
+        drops = m.world.events.splice(0);
+      }
       tell();
       return m.world;
     },
-    fight() { m.phase = 'fight'; },
-    tick(dt) {
-      if (m.phase === 'over') return; // behind the winner only the effects go on
-      const inputs = new Map([...m.players.values()].map((p) => [p.id, tickInput(p.hand)]));
-      stepLive(m.world, dt, m.phase === 'fight' ? inputs : NO_INPUTS, rng);
-      if (m.phase === 'fight' && m.world.live.phase === 'over') m.phase = 'ending';
+    countDown() {
+      Object.assign(m, { phase: 'countdown', left: COUNTDOWN });
       tell();
     },
+    tick(dt) {
+      if (!Object.hasOwn(STEP, m.phase)) return; // behind a card only the effects go on
+      STEP[m.phase](dt);
+      tell();
+    },
+    // The last blast has settled.
     finish() {
-      m.phase = 'over';
+      Object.assign(m, isDecided(m.series) ? { phase: 'over' } : { phase: 'between', left: BETWEEN });
       tell();
     },
     // The server is gone, and every seat with it.
     reset() {
       m.players.clear();
-      Object.assign(m, { phase: 'lobby', world: null });
+      Object.assign(m, { phase: 'lobby', world: null, series: newSeries() });
     },
     canStart: () => bothTeams(),
     // The server picks him the same way: the first phone in join order that is here.
@@ -57,9 +68,35 @@ export function createMatch(send, rng) {
   const bothTeams = () => TEAM_NAMES.every((_, team) => here().some((p) => p.team === team));
   const soldierOf = (p) => m.world?.teams[p.team].units.find((u) => u.id === p.id);
 
+  let drops = []; // the events of everybody's first drop, kept until they fall
+  let resumes = null; // the phase a pause goes back to
+
+  const STEP = {
+    countdown(dt) {
+      m.left -= dt;
+      if (m.left > 0) return;
+      m.phase = 'fight';
+      m.world.events.push(...drops);
+    },
+    fight(dt) {
+      stepLive(m.world, dt, new Map([...m.players.values()].map((p) => [p.id, tickInput(p.hand)])), rng);
+      if (m.world.live.phase !== 'over') return;
+      m.phase = 'ending';
+      bookRound(m.series, m.world);
+    },
+    ending(dt) { stepLive(m.world, dt, NO_INPUTS, rng); },
+    // A team without a player holds the next round up.
+    between(dt) {
+      m.left -= dt;
+      if (m.left <= 0) start();
+    },
+  };
+
+  // The next round, or the first one of a new match.
   function start() {
-    if (!['lobby', 'over'].includes(m.phase) || !bothTeams()) return;
-    const level = pick(rng, LEVELS.filter((l) => l !== m.level));
+    if (!['lobby', 'between', 'over'].includes(m.phase) || !bothTeams()) return;
+    if (m.phase === 'over') m.series = newSeries();
+    const level = nextRound(m.series, LEVELS, m.level, rng);
     Object.assign(m, { phase: 'loading', level, world: null });
   }
 
@@ -89,20 +126,33 @@ export function createMatch(send, rng) {
     start,
     again: start,
     pause() {
-      if (m.phase === 'fight') m.phase = 'paused';
-      else if (m.phase === 'paused') m.phase = 'fight';
+      if (m.phase === 'paused') m.phase = resumes;
+      else if (['countdown', 'fight'].includes(m.phase)) {
+        resumes = m.phase;
+        m.phase = 'paused';
+      }
     },
   };
+
+  // His own numbers beside the winners: those of the round, or on the podium of the whole match.
+  function tally(p) {
+    const tallies = { between: m.world?.live.stats, over: m.series.tallies }[m.phase];
+    if (!tallies) return {};
+    const { kills, deaths } = tallies.get(p.id) ?? newTally();
+    return { tally: { kills, deaths } };
+  }
 
   // Player `p`'s "you": his soldier as the phone needs to know him.
   function you(p) {
     const u = soldierOf(p);
     const { weapon, stock } = u?.hands ?? newHands();
     const wait = u && m.world.live.waiting.find((w) => w.unit === u.id)?.left;
+    const still = m.phase === 'countdown' ? m.left : 0; // s before that wait begins
     const inFight = () => (u?.alive ? 'alive' : wait == null ? 'out' : 'dead');
     return {
       id: p.id, hp: u ? u.hp : MAX_HP, weapon, stock, locked: !!u && locked(m.world, u),
-      state: STATES[m.phase] ?? inFight(), wait: wait ?? 0, color: p.color, canStart: bothTeams(),
+      state: STATES[m.phase] ?? inFight(), wait: wait ? wait + still : 0, color: p.color, canStart: bothTeams(),
+      ...tally(p),
     };
   }
 

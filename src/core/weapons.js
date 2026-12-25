@@ -76,7 +76,7 @@ export function fireWeapon(world, u, w, power, target) {
   const by = u.id;
   const d = aimDir(u);
   const m = muzzle(u, d);
-  world.events.push({ type: 'fire', weapon: w.id, x: m.x, y: m.y });
+  world.events.push({ type: 'fire', weapon: w.id, by, x: m.x, y: m.y });
   if (w.hitscan) return hitscan(world, u, w);
   if (w.planted) {
     const p = dropPoint(u);

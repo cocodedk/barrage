@@ -37,6 +37,12 @@ test('describe tells the soldier, his weapons and the lock', async () => {
   assert.deepEqual([soldier.hp, soldier.locked, soldier.weapons.at(-1)], [100, true, 'airstrike']);
 });
 
+test('describe tells his own numbers once a round has ended', async () => {
+  const tally = { kills: 3, deaths: 1 };
+  assert.deepEqual((await agent({ state: 'between', tally }).call('describe')).soldier.own_numbers, tally);
+  assert.equal((await agent().call('describe')).soldier.own_numbers, null);
+});
+
 test('join goes through the join screen and answers with what came of it', async () => {
   const { call, joins } = agent({ view: 'join' });
   const answer = await call('join', { name: 'Sara', team: 'red' });
