@@ -11,8 +11,12 @@ test('team mates get different shades, and a seat given up passes its shade on',
 
 test('a phone that leaves stops walking, and its soldier stays', () => {
   const m = fighting();
+  const start = soldier(m, 1).x;
   m.receive({ type: 'move', id: 1, dir: 1 });
+  run(m, 5);
+  assert.ok(soldier(m, 1).x > start);
   m.receive({ type: 'left', id: 1 });
+  run(m, 30); // he slides to a halt
   const { x } = soldier(m, 1);
   run(m, 5);
   assert.equal(soldier(m, 1).x, x);

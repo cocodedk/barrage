@@ -44,10 +44,14 @@ test('numbers are clamped: a pull to full power, a strike to the world, a walk t
   assert.equal(after({ type: 'move', dir: 5000 }).input.dir, 1);
 });
 
+test('nonsense in the middle of a pull leaves the aim where it was', () => {
+  assert.deepEqual(after(AIM, { type: 'aim', a: 'up' }).input.aim, { a: 1, p: 0.5 });
+});
+
 test('nonsense changes nothing', () => {
   const junk = [
     { type: 'aim', a: '1', p: null }, { type: 'fire' }, { type: 'fire', a: NaN, p: 1 }, { type: 'move', dir: 'left' },
-    { type: 'weapon', weapon: 'nuke' }, { type: 'weapon', weapon: {} }, { type: 'toString' }, { type: 'boom' },
+    { type: 'weapon', weapon: 'nuke' }, { type: 'weapon', weapon: {} }, { type: '__proto__' }, { type: 'boom' },
   ];
   for (const msg of junk) assert.deepEqual(after(msg).input, IDLE, JSON.stringify(msg));
 });

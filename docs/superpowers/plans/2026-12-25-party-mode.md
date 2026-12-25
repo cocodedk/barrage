@@ -92,7 +92,7 @@ The core, network and drawing lanes share no files and run side by side. **First
 ### 10. The phone joins
 
 - **Change:** the join screen, sending and receiving messages, game master buttons, rejoin. WebMCP tools
-  `describe`, `join`, `move`, `choose_weapon` and `fire` use the same code as the buttons.
+  `describe`, `join`, `move`, `choose_weapon`, `fire` and `run_game` use the same code as the buttons.
 - **Tests:** tapping a team joins; at most 30 aim messages a second; a dropped phone comes back with its token.
 - **Proof:** on the Galaxy A52s it rejoins after the screen locks.
 

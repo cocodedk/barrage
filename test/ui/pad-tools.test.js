@@ -14,7 +14,7 @@ function agent({ view = 'playing', master = false, ...change } = {}) {
     press: touches.press, lift: touches.lift, pick: touches.pick,
     weapon: () => touches.weapon, fire: (aim) => touches.shoot(START, aim),
   };
-  const phone = { view, notice: '', name: 'Sara', team: 0, master, you: view === 'playing' ? you : null };
+  const phone = { view, notice: '', name: 'Sara', team: 0, master, you: view === 'join' ? null : you };
   const joins = [];
   const door = {
     async join(...who) {
@@ -136,6 +136,7 @@ test('run_game refuses who is not game master, a button that is not there, and a
   const cases = [
     [{ state: 'lobby', canStart: true }, 'Start'],
     [{ view: 'join', master: true }, 'Start'],
+    [{ view: 'lost', master: true, state: 'lobby', canStart: true }, 'Start'],
     [{ master: true }, 'Start'],
     [{ master: true, state: 'paused' }, 'Pause'],
     [{ master: true, state: 'lobby', canStart: false }, 'Start'],

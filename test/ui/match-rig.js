@@ -16,13 +16,17 @@ export function match(...messages) {
 }
 export const BOTH = [join(1, 0), join(2, 1)];
 
-// Two players in a round, both standing.
+// Two players in a round, both on the ground.
 export function fighting() {
   const m = match(...BOTH, { type: 'start' });
   m.enter();
   m.fight();
-  for (const u of soldiers(m)) Object.assign(u, { chute: false, x: u.id * 600, y: 300 });
-  m.tick(TICK);
+  for (const u of soldiers(m)) {
+    const x = u.id * 600;
+    const y = m.world.terrain.surfaceY(x) - 1;
+    Object.assign(u, { chute: false, x, y, peakY: y });
+  }
+  run(m, 5);
   m.heard();
   return m;
 }
