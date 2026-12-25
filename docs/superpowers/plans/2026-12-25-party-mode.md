@@ -51,7 +51,7 @@ The core, network and drawing lanes share no files and run side by side. **First
 - **Tests:** a round where nobody shoots ends by itself; a soldier standing on the ground drowns when the
   surface reaches him; wind is announced 2 s before it changes; a seed gives the same winds.
 
-### 5. Crates (needs answer 1)
+### 5. Crates
 
 - **Change:** new `src/core/live/crates.js`: every 20 s one crate falls on dry ground with an airstrike, a
   dynamite or 50 HP. Touching it takes it.
@@ -112,7 +112,7 @@ The core, network and drawing lanes share no files and run side by side. **First
 - **Tests:** five callouts at once show the biggest first and drop stale ones; slow motion happens once a round;
   every buzz goes only to the phones it is meant for.
 
-### 13. The match (needs answer 2)
+### 13. The match (needs the answer on levels)
 
 - **Change:** best of three on different levels, countdown, pause, podium, three awards, play again.
 - **Tests:** two wins end the match; a draw is replayed; no level repeats within a match; awards follow the

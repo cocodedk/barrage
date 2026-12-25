@@ -1,6 +1,6 @@
 # Party mode: design
 
-Date: 2026-12-25. Status: draft, waiting for the two answers under "Waiting for Babak".
+Date: 2026-12-25. Status: draft, waiting for the one answer under "Waiting for Babak".
 
 ## Goal
 
@@ -18,17 +18,15 @@ soldier on the screen, and a match ends with a story worth retelling.
 - It needs drama.
 - A dead soldier parachutes back in after 3 s for as long as his team has shared lives left. When they run out,
   death is final.
+- Airstrikes and dynamite come only from crates that parachute in, one use each; the other four weapons are
+  unlimited ("airstrikes must be limited, else there is no fun"). In real time an airstrike is over in 1.1 s, so
+  unlimited ones would beat everything else.
 
 ## Waiting for Babak
 
-These rules decide what a player can reach, so they are his. The plan is written for the proposed answer; the
-slice that depends on each one does not start before he has answered.
+This rule decides what a player can reach, so it is his. Slice 13 does not start before he has answered.
 
-1. **Airstrike and dynamite.** Proposed: they come only from crates that parachute in, one use each; the other
-   four weapons are unlimited. In real time an airstrike is over in 1.1 s, so unlimited airstrikes would beat
-   everything else. (Slice 5)
-2. **Levels.** Proposed: every round is on a random level out of all 15, whatever the campaign has unlocked.
-   (Slice 13)
+- **Levels.** Proposed: every round is on a random level out of all 15, whatever the campaign has unlocked.
 
 ## Rules
 
@@ -42,7 +40,8 @@ slice that depends on each one does not start before he has answered.
 - Friendly fire and self-damage stay on, as in the turn game. Weapon numbers stay the same.
 - Lives: each team starts with 3 × the size of the larger team, so 1 against 3 is fair. The drop at the start
   of the round costs one life per soldier.
-- Under a parachute a soldier can steer, cannot be hurt and cannot shoot.
+- A soldier drops in over a random spot of dry ground. Under the parachute he can steer, cannot be hurt
+  and cannot shoot.
 - Wind changes every 20 s, announced 2 s ahead.
 - **The tide.** At 2:00 the liquid (water or lava) starts to rise by 10 px/s and does not stop. It ends every
   round.
