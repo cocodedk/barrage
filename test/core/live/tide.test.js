@@ -20,7 +20,9 @@ function atTide() {
 
 test('the wind is announced 2 s before it changes', () => {
   const world = standing();
-  runLive(world, 18.1);
+  runLive(world, 17.9);
+  assert.deepEqual(winds(world), []);
+  runLive(world, 0.2);
   const [{ wind }] = winds(world);
   assert.deepEqual([winds(world), world.wind], [[{ type: 'wind', soon: true, wind }], 0]);
   runLive(world, 1.8);
@@ -35,6 +37,14 @@ test('the wind changes every 20 s', () => {
   runLive(world, 60.1);
   assert.equal(winds(world).filter((e) => !e.soon).length, 3);
 });
+
+for (const [roll, share] of [[0, -1], [0.75, 0.5]]) {
+  test(`a roll of ${roll} blows at ${share} of the level's strongest wind`, () => {
+    const world = standing();
+    runLive(world, 20.1, {}, () => roll);
+    assert.equal(world.wind, share * world.level.windMax);
+  });
+}
 
 test('a seed gives the same winds', () => {
   const blow = (seed) => {
