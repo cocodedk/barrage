@@ -16,6 +16,7 @@ const STEP_DOWN = 2; // px a walker follows the ground down per move
 export function createUnit(id, team, x, y, facing) {
   return {
     id, team, x, y, vx: 0, vy: 0, hp: MAX_HP, alive: true, facing, aim: 0.5, onGround: true, peakY: y,
+    lastHitBy: null, // id of the soldier whose blast reached him last
   };
 }
 

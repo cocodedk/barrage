@@ -9,8 +9,9 @@ design is `docs/superpowers/specs/2026-10-16-artillery-design.md` and the build 
 
 | What | Command |
 |---|---|
-| All tests | `node --test` |
+| All tests | `node --test` (once per clone first: `npm ci --prefix server`; the commit hook does it too) |
 | Play locally | `python3 -m http.server 8000`, then open http://localhost:8000/ |
+| Start the party server | `npm start --prefix server`, then open the printed address on the big screen (port 8090, or `PORT`) |
 | Install git hooks (once per clone) | `./scripts/install-hooks.sh` |
 | Re-render `og.png` | serve the repo, screenshot `og.html` at a 1200 x 630 viewport |
 
@@ -21,6 +22,7 @@ design is `docs/superpowers/specs/2026-10-16-artillery-design.md` and the build 
 | `src/core/` | Rules and simulation: rng, terrain mask and generator, levels data, physics, soldiers, weapons, turns, AI. Pure, stepped by `dt`, randomness passed in. | no |
 | `src/fx/` | Effect state: particles, shockwaves, flashes, shake, floating text, camera. Pure. | no |
 | `src/ui/` | Canvas drawing, screens, input, audio, storage. | yes |
+| `server/` | The party server: allow-listed files, the join QR code and the phone relay. Its own `package.json`. Tests in `server/test/`. | no |
 | `src/main.js` | Boot, game loop (fixed-step logic, rAF render), screen routing. | yes |
 | `test/` | `node:test` suites, named `*.test.js`, mirroring `src/core` and `src/fx`. | no |
 | `index.html` | One full-window canvas that loads `src/main.js`. SEO tags in `<head>`; plain-HTML page text (150-300 words, styled by `src/ui/css/about.css`) below the first screenful. | — |
@@ -30,8 +32,9 @@ design is `docs/superpowers/specs/2026-10-16-artillery-design.md` and the build 
 
 ## House rules
 
-- Plain HTML, CSS and JavaScript ES modules. No npm dependencies, no bundler, no build step, no
-  network at runtime; every URL is relative.
+- Plain HTML, CSS and JavaScript ES modules. The game has no npm dependencies, no bundler, no build
+  step and no network at runtime; every URL is relative. Only `server/` has dependencies, and only
+  the party pages use the network, to their own server.
 - Every code file stays under 200 lines (JS, HTML, CSS). Split by responsibility when near it.
 - `src/core/` and `src/fx/` never touch `window`, `document`, canvas, `Math.random` or `Date.now`.
   Randomness comes from a seeded `rng` passed in, time from `dt`.
