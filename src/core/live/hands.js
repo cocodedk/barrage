@@ -43,5 +43,5 @@ export function stepHands(world, u, input, dt) {
   hands.weapon = w.id;
   if (!takeAim(world, u, w, input.aim) || !input.fire) return;
   fireWeapon(world, u, w, Math.max(MIN_POWER, hands.power), { x: hands.markerX });
-  Object.assign(hands, { aiming: false, power: 0, markerX: null, lockLeft: MIN_LOCK });
+  hands.lockLeft = MIN_LOCK;
 }

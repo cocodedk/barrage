@@ -58,6 +58,12 @@ test('the airstrike marker is a share of the world width', () => {
   assert.deepEqual(world.projectiles.map((p) => p.x), [880, 920, 960, 1000, 1040]);
 });
 
+test('an airstrike on a NaN spot does not fire', () => {
+  const [world] = alone();
+  runLive(world, DT, { 1: { weapon: 'airstrike', aim: { x: NaN }, fire: true } });
+  assert.equal(fires(world), 0);
+});
+
 test('a locked soldier cannot aim, change weapon or fire', () => {
   const [world, u] = alone();
   runLive(world, DT, { 1: { aim: { a: UP, p: 1 }, fire: true } });
@@ -120,6 +126,15 @@ test('a dead shooter stays locked until his shot has ended', () => {
   u.hp = 0;
   runLive(world, MIN_LOCK + 0.5);
   assert.deepEqual([u.alive, locked(world, u)], [false, true]);
+  runLive(world, 2);
+  assert.equal(locked(world, u), false);
+});
+
+test('a dead soldier cannot shoot', () => {
+  const [world, u] = alone();
+  Object.assign(u, { hp: 0, alive: false });
+  runLive(world, DT, { 1: { aim: PULL, fire: true } });
+  assert.equal(fires(world), 0);
 });
 
 const NONSENSE = {
