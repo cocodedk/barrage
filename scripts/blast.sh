@@ -11,4 +11,4 @@ BLAST_PY="${BLAST_PY:-$HOME/.claude/skills/tools/blast.py}"
 [ -f "$BLAST_PY" ] || { echo "[blast] $BLAST_PY is missing. Get it with: git -C ~/.claude/skills pull" >&2; exit 1; }
 base="$(git merge-base "${1:-origin/main}" HEAD)" || { echo "[blast] no merge base with ${1:-origin/main}" >&2; exit 1; }
 changed="$(git diff --no-renames --name-only "$base" -- && git ls-files --others --exclude-standard)" || exit 1
-python3 "$BLAST_PY" . --js src --js test <<<"$changed"
+python3 "$BLAST_PY" . --js src --js test --js server <<<"$changed"

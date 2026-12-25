@@ -23,6 +23,7 @@ soldier on the screen, and a match ends with a story worth retelling.
   unlimited ones would beat everything else.
 - Every round is on a random level out of all 15, whatever the campaign has unlocked.
 - The controls on the phone must be easy, clean and beautiful.
+- Played only at home, on one Wi-Fi network.
 
 ## Rules
 
@@ -155,11 +156,11 @@ tension(world) -> 0..1
 
 | From | To | Message |
 |---|---|---|
-| phone | screen | `join {name, team, token}`, `move {dir}`, `jump`, `weapon {id}`, `aim {a, p}` or `{x}` (at most 30/s), `fire {a, p}` or `{x}`, `start`, `pause`, `again` |
+| phone | screen | `join {name, team, token}`, `move {dir}`, `jump`, `weapon {weapon}`, `aim {a, p}` or `{x}` (at most 30/s), `fire {a, p}` or `{x}`, `start`, `pause`, `again` |
 | screen | one phone | `you {hp, weapon, stock, locked, state, wait, lives, master}` on change, `buzz {pattern}` |
 | server | screen | `joined`, `left` |
 
-The server stamps the sender's id on every message and drops anything over 1 KB. The screen checks every field:
+Every message is JSON with its name in the field `type`. The server stamps the sender's id on every message and drops anything over 1 KB. The screen checks every field:
 finite numbers, clamped, known weapons. A phone that drops out stops walking at once and gets the same soldier
 back through its token.
 
@@ -173,5 +174,5 @@ back through its token.
 
 ## Out of scope
 
-Playing over the internet, computer soldiers, more than two teams or eight players, room codes, saved scores,
+Playing over the internet (home only, see above), computer soldiers, more than two teams or eight players, room codes, saved scores,
 spectator phones, kill replays, phones without a big screen.

@@ -15,7 +15,8 @@
    python3 -m http.server 8000
    ```
 
-There is nothing to install: no npm dependencies, no bundler, no build step.
+The game needs nothing installed: no npm dependencies, no bundler, no build step. Only the party server in
+`server/` has packages; the tests need them once: `npm ci --prefix server`.
 
 ## Commands
 
