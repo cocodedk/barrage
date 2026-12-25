@@ -2,11 +2,13 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
+import { WebSocketServer } from 'ws';
+import { createRelay } from './relay.js';
 import { baseUrl } from './lan.js';
 import { qrSvg } from './qr.js';
 import {
   DEFAULT_PORT, PORT_ENV, LOCALHOST, SITE_ROOT, QR_PATH, SCREEN_PATH, SOURCE_DIR, FILES,
-  CONTENT_TYPES, CONTENT_TYPE_BINARY, HTTP_STATUS,
+  CONTENT_TYPES, CONTENT_TYPE_BINARY, HTTP_STATUS, WS_PATH,
 } from './constants.js';
 
 /** The file under root a request path may read, or null when it is not on the allow-list. */
@@ -22,7 +24,7 @@ async function readSite(root, pathname) {
   return { body: await readFile(file), type: CONTENT_TYPES[path.extname(file)] ?? CONTENT_TYPE_BINARY };
 }
 
-/** The party pages and the join QR code on one port. */
+/** The party pages, the join QR code and the WebSocket relay on one port. */
 export function startServer({ port = DEFAULT_PORT, root = SITE_ROOT } = {}) {
   const dir = path.resolve(root);
   let base;
@@ -37,14 +39,18 @@ export function startServer({ port = DEFAULT_PORT, root = SITE_ROOT } = {}) {
       res.writeHead(HTTP_STATUS.NOT_FOUND).end();
     }
   });
+  const wss = new WebSocketServer({ server, path: WS_PATH });
 
   return new Promise((resolve) => server.listen(port, () => {
     const actual = server.address().port;
     base = baseUrl(process.env, os.networkInterfaces(), actual);
+    wss.on('connection', createRelay(base));
     resolve({
       url: `http://${LOCALHOST}:${actual}`,
       base,
       close() {
+        for (const client of wss.clients) client.terminate();
+        wss.close();
         server.closeAllConnections();
         return new Promise((done) => server.close(done));
       },
