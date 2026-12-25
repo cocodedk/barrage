@@ -3,7 +3,7 @@
 import { W, H, rgba, mix, shade, hash, glow, wrap } from './sprites.js';
 
 const STEP = 16;
-const bodies = new WeakMap(); // level -> its body gradient, built on the first frame
+const bodies = new WeakMap(); // level -> { y, gr }: its body gradient, rebuilt when the surface moves
 
 const surface = (x, y, t) => y + Math.sin(x * 0.021 + t * 2.1) * 2.6 + Math.sin(x * 0.0067 - t * 1.3) * 2.2;
 
@@ -23,20 +23,22 @@ function bubbles(ctx, y, t, color) {
   ctx.globalAlpha = 1;
 }
 
-export function drawLiquid(ctx, level, look, t) {
-  const { kind, color, y } = level.liquid;
+// y: where the surface is now (a party's tide raises it).
+export function drawLiquid(ctx, level, look, y, t) {
+  const { kind, color } = level.liquid;
   const hot = kind === 'lava';
   const glowy = hot || look.glow > 0.6;
   // body
-  let gr = bodies.get(level);
-  if (!gr) {
-    gr = ctx.createLinearGradient(0, y - 4, 0, H);
+  let body = bodies.get(level);
+  if (body?.y !== y) {
+    const gr = ctx.createLinearGradient(0, y - 4, 0, H);
     gr.addColorStop(0, rgba(hot ? mix(color, '#ffe07a', 0.55) : color, hot ? 0.96 : 0.62));
     gr.addColorStop(0.35, rgba(color, hot ? 0.95 : 0.78));
     gr.addColorStop(1, rgba(shade(color, -0.55), 0.95));
-    bodies.set(level, gr);
+    body = { y, gr };
+    bodies.set(level, body);
   }
-  ctx.fillStyle = gr;
+  ctx.fillStyle = body.gr;
   ctx.beginPath();
   ctx.moveTo(-200, H + 200);
   for (let x = -200; x <= W + 200; x += STEP) ctx.lineTo(x, surface(x, y, t));
