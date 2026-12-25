@@ -71,6 +71,7 @@ export function soundForEvent(ev) {
     case 'land': return play('land', { impact: ev.impact });
     case 'turn': return play('turn');
     case 'death': return play('death');
+    case 'crate': return play('whistle');
     default: return undefined;
   }
 }
