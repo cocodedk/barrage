@@ -17,9 +17,10 @@ export function reinforce({ live }, { id, team }) {
   live.waiting.push({ unit: id, left: DROP_WAIT });
 }
 
-export function enter(world, u, rng) {
+// team: given at the start of a round, when everybody drops in on his team's own half.
+export function enter(world, u, rng, team) {
   world.live.lives[u.team] -= 1;
-  dropIn(world, u, rng);
+  dropIn(world, u, rng, team);
 }
 
 // Every dead soldier waits for a life of his own; when none is left over, he is out.

@@ -3,6 +3,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dropIn } from '../../../src/core/live/drop.js';
 import { locked } from '../../../src/core/live/hands.js';
+import { createLive } from '../../../src/core/live/live.js';
+import { stepLives } from '../../../src/core/live/lives.js';
+import { LEVELS } from '../../../src/core/levels.js';
+import { WORLD_W } from '../../../src/core/terrain-gen.js';
 import { explode, bodyCentre } from '../../../src/core/explode.js';
 import { makeRng } from '../../../src/core/rng.js';
 import { DT, GROUND, eventsOf, setFloor, solidRect } from '../helpers.js';
@@ -66,6 +70,43 @@ test('drops pick dry ground while there is any', () => {
     dropIn(world, u, makeRng(seed));
     assert.ok(u.x >= 700 && u.x < 720, `x ${u.x}`);
   }
+});
+
+const MIDDLE = WORLD_W / 2;
+
+test('on every level a round starts with Blue on the left half and Red on the right', () => {
+  const players = [0, 1, 0, 1, 0, 1, 0, 1].map((team, id) => ({ id, name: `P${id}`, team, color: '#000000' }));
+  for (const level of LEVELS) {
+    for (let seed = 0; seed < 5; seed++) {
+      const world = createLive(level, players, makeRng(seed));
+      for (const u of everyone(world)) {
+        assert.equal(u.x >= MIDDLE, u.team === 1, `${level.name}: team ${u.team} at ${u.x}`);
+        assert.ok(world.terrain.surfaceY(u.x) < world.liquidY, `${level.name}: liquid at ${u.x}`);
+      }
+    }
+  }
+});
+
+test('a team whose half is all liquid starts on the other one', () => {
+  const [world, u] = falling();
+  setFloor(world, world.liquidY + 10);
+  solidRect(world, 1200, 1220, GROUND);
+  dropIn(world, u, makeRng(1), 0);
+  assert.ok(u.x >= 1200 && u.x < 1220, `x ${u.x}`);
+});
+
+test('a soldier who comes back lands on either half', () => {
+  const [world, u] = falling();
+  const halves = new Set();
+  for (let seed = 0; seed < 20; seed++) {
+    u.alive = false;
+    world.live.lives[u.team] = 2;
+    world.live.waiting = [{ unit: u.id, left: 0 }];
+    stepLives(world, DT, makeRng(seed));
+    assert.ok(u.alive);
+    halves.add(u.x < MIDDLE);
+  }
+  assert.equal(halves.size, 2);
 });
 
 test('without dry ground he drops into the liquid and drowns', () => {
