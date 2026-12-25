@@ -8,7 +8,7 @@ const WORDS = {
   over: ['It’s over', 'See who won on the big screen.'],
   lost: ['One moment', 'Finding your soldier again…'],
 };
-// The game master's lines in the lobby.
+// The game master's lines between fights.
 const MAY_START = 'Start the fight when everybody has joined.';
 const TOO_FEW = 'You can start when both teams have a player.';
 
@@ -44,7 +44,9 @@ export function createVeil() {
         line.textContent = '';
         count();
       } else if (state in WORDS) [word.textContent, line.textContent] = WORDS[state];
-      if (state === 'lobby' && master) line.textContent = canStart ? MAY_START : TOO_FEW;
+      if (!master) return;
+      if (state === 'lobby' && canStart) line.textContent = MAY_START;
+      if (['lobby', 'over'].includes(state) && !canStart) line.textContent = TOO_FEW;
     },
   };
 }

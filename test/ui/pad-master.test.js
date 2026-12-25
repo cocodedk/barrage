@@ -18,8 +18,9 @@ test('a paused fight goes on with the same message', () => {
   assert.equal(move('paused').type, 'pause');
 });
 
-test('after the match there is Play again', () => {
-  assert.equal(move('over').type, 'again');
+test('after the match there is Play again, unless a team has left', () => {
+  assert.deepEqual([move('over').type, move('over').ready], ['again', true]);
+  assert.equal(move('over', { canStart: false }).ready, false);
 });
 
 test('nobody else has the button, and nobody has it while the line is lost', () => {

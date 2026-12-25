@@ -14,7 +14,7 @@ const MOVES = {
 // What the button does for this player now, or null when he has none.
 export function masterMove({ state, master, canStart }) {
   const move = master && MOVES[state];
-  return move ? { ...move, ready: state !== 'lobby' || canStart } : null;
+  return move ? { ...move, ready: move.type === 'pause' || canStart } : null;
 }
 
 export function createMasterButton(send) {
