@@ -7,7 +7,7 @@ import { resolveDeaths } from '../explode.js';
 import { TEAM_COLORS } from '../world.js';
 import { newHands, stepHands } from './hands.js';
 import { stepDrop } from './drop.js';
-import { startingLives, enter, stepLives } from './lives.js';
+import { startingLives, enter, reinforce, stepLives } from './lives.js';
 import { firstCrate, stepCrates } from './crates.js';
 import { stepCredit } from './credit.js';
 import { newRecord, stepCallouts } from './callouts.js';
@@ -39,9 +39,10 @@ export function createLive(level, players, rng) {
   return world;
 }
 
-// A player who comes during the round enters like a dead soldier: by the next drop.
+// A player who comes during the round brings his own lives and enters by the next drop.
 export function joinLive(world, player) {
   world.teams[player.team].units.push(createSoldier(player));
+  reinforce(world, player);
 }
 
 const NO_INPUT = {};

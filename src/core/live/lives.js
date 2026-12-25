@@ -11,6 +11,12 @@ export function startingLives(teams) {
   return teams.map(() => lives);
 }
 
+// A late player's lives join his team's, but the first drop is his own, not a teammate's who is out.
+export function reinforce({ live }, { id, team }) {
+  live.lives[team] += LIVES_PER_SOLDIER;
+  live.waiting.push({ unit: id, left: DROP_WAIT });
+}
+
 export function enter(world, u, rng) {
   world.live.lives[u.team] -= 1;
   dropIn(world, u, rng);
