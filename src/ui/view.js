@@ -20,6 +20,7 @@ import { drawLiquid } from './liquid.js';
 import { drawAmbient } from './ambient.js';
 import { drawFlourishes } from './flourish.js';
 import { drawUnits } from './units-view.js';
+import { drawCrates } from './crates-view.js';
 import { drawProjectiles } from './projectiles-view.js';
 import { drawFx, drawFlashTint } from './fx-view.js';
 import { drawHud } from './hud.js';
@@ -181,6 +182,7 @@ export function drawFrame(v, world, fx, cam, t = 0) {
   } else backdrop(ctx, v, world, cam, fx, t);
   ctx.save();
   camera(ctx, cam, fx);
+  if (world.live) drawCrates(ctx, world.live.crates, t); // behind the soldiers
   drawUnits(ctx, v, world, fx, t, dt);
   drawProjectiles(ctx, v, world, t);
   drawFx(ctx, fx, !!v.level.pixel);

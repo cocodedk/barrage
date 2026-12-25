@@ -49,8 +49,8 @@ const INERT = [
   /<script type="application\/ld\+json">[\s\S]*?<\/script>/g,
 ];
 
-test('index.html and src contain no external URLs', () => {
-  const files = [...walk(join(root, 'src')), join(root, 'index.html')];
+test('index.html, party.html and src contain no external URLs', () => {
+  const files = [...walk(join(root, 'src')), join(root, 'index.html'), join(root, 'party.html')];
   for (const f of files) {
     let text = readFileSync(f, 'utf8');
     if (f.endsWith('index.html')) for (const re of INERT) text = text.replace(re, '');
@@ -64,4 +64,8 @@ test('index.html carries 150 to 300 words of static text and links to cocode.dk'
   const words = about.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
   assert.ok(words >= 150 && words <= 300, `${words} words in the about section`);
   assert.ok(about.includes('<a href="https://cocode.dk/">'), 'the about section links to cocode.dk');
+});
+
+test('party.html is kept out of search engines', () => {
+  assert.match(readFileSync(join(root, 'party.html'), 'utf8'), /<meta name="robots" content="noindex">/);
 });

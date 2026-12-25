@@ -5,6 +5,7 @@ import { createInput, resetInput } from './ui/input.js';
 import { unlockAudio, toggleMute, play } from './ui/audio.js';
 import { unlockedLevel, seenDemo, setSeenDemo } from './ui/storage.js';
 import { createMatch, stepMatch, drawMatch, forceWin, replayAttract } from './ui/game.js';
+import { ROUND_END_DELAY, afterPaint, behindCard, newSeed, startLoop } from './ui/run.js';
 import { createDebug } from './ui/debug.js';
 import { createScreens, toast } from './ui/screens/stage.js';
 import { titleScreen } from './ui/screens/title.js';
@@ -15,23 +16,19 @@ import { roundEndScreen } from './ui/screens/roundend.js';
 import { demoScreen } from './ui/demo/demo-screen.js';
 import { DEMO_SEED } from './ui/demo/scene.js';
 
-const ROUND_END_DELAY = 2.2; // s after the deciding blast before the round-end card
-const MIN_LOADING = 0.7; // s the level card stays up, so it reads as a moment, not a flicker
-
 const canvas = document.getElementById('game');
 const stage = createScreens(document.getElementById('ui'));
 const input = createInput(canvas);
 input.onGesture = unlockAudio;
 const app = { state: 'title', match: null, attract: null, demo: null, loadToken: 0 };
 
-const seed = () => crypto.getRandomValues(new Uint32Array(1))[0];
-const randomLevel = () => LEVELS[seed() % LEVELS.length];
+const randomLevel = () => LEVELS[newSeed() % LEVELS.length];
 
 // The title's backdrop battle: one random level, baked once while the title fades in. It is
 // kept through menus and matches, so coming back to the title never bakes again.
 function startAttract() {
   if (app.attract || app.match || app.state === 'loading') return; // kept, or a level is on its way
-  app.attract = createMatch(canvas, randomLevel(), 'campaign', seed(), { attract: true });
+  app.attract = createMatch(canvas, randomLevel(), 'campaign', newSeed(), { attract: true });
 }
 
 function goTitle() {
@@ -39,7 +36,7 @@ function goTitle() {
   app.match = null;
   app.demo = null;
   stage.show(titleScreen((to) => (to === 'howto' ? goHowto() : goLevels(to)), !seenDemo()));
-  if (!app.attract) requestAnimationFrame(() => requestAnimationFrame(startAttract)); // paint the menu first
+  if (!app.attract) afterPaint(startAttract); // the menu first
 }
 const goHowto = () => startLevel(LEVELS[0], 'demo'); // How to play is the watch-then-try demo
 const goLevels = (mode) => {
@@ -62,20 +59,17 @@ function startLevel(level, mode) {
   app.match = null;
   app.demo = null;
   stage.show(loadingScreen(level, demo ? 'How to play' : mode === 'campaign' ? 'Campaign' : 'Versus'));
-  const t0 = performance.now();
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    if (token !== app.loadToken) return;
-    const match = createMatch(canvas, level, demo ? 'versus' : mode, demo ? DEMO_SEED : seed());
-    const wait = Math.max(0, MIN_LOADING * 1000 - (performance.now() - t0));
-    setTimeout(() => {
-      if (token !== app.loadToken) return;
+  behindCard(
+    () => token === app.loadToken,
+    () => createMatch(canvas, level, demo ? 'versus' : mode, demo ? DEMO_SEED : newSeed()),
+    (match) => {
       app.match = match;
       app.state = demo ? 'demo' : 'playing';
       resetInput(input);
       if (demo) app.demo = demoScreen(match, { campaign: () => leaveDemo('campaign'), menu: () => leaveDemo('title') });
       stage.show(app.demo);
-    }, wait);
-  }));
+    },
+  );
 }
 
 function pause() {
@@ -129,10 +123,7 @@ const debug = createDebug({
 });
 
 function frame(dt, t) {
-  if (app.attract && !app.match) {
-    const a = app.attract;
-    if (a.world.winner != null && a.overTime > 3) replayAttract(a); // same level: no bake
-  }
+  if (app.attract && !app.match) replayAttract(app.attract);
   const m = app.match || app.attract;
   if (!m) return;
   const t0 = performance.now();
@@ -144,14 +135,5 @@ function frame(dt, t) {
   if (m === app.match && app.state === 'playing' && m.world.winner != null && m.overTime > ROUND_END_DELAY) endRound(m);
 }
 
-let last = null;
-function loop(now) {
-  const t = now / 1000;
-  const dt = last == null ? 0 : Math.min(0.1, t - last); // a tab switch is not a 10 s step
-  last = t;
-  frame(dt, t);
-  requestAnimationFrame(loop);
-}
-
 goTitle();
-requestAnimationFrame(loop);
+startLoop(frame);

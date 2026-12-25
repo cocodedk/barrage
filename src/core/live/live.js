@@ -9,7 +9,7 @@ import { newHands, stepHands } from './hands.js';
 import { stepDrop } from './drop.js';
 import { startingLives, enter, stepLives } from './lives.js';
 
-const TEAM_NAMES = ['Blue', 'Red'];
+export const TEAM_NAMES = ['Blue', 'Red'];
 
 // Not in the world until a drop brings him in.
 const createSoldier = ({ id, name, team, color }) => ({

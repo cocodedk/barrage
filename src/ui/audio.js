@@ -37,6 +37,9 @@ export function unlockAudio() {
   }
 }
 
+// False until the browser lets the page play: a laptop waits for a click or a key, a kiosk does not.
+export const soundRuns = () => ctx?.state === 'running';
+
 export function toggleMute() {
   muted = !muted;
   setMuted(muted);
@@ -46,7 +49,7 @@ export function toggleMute() {
 
 // play('explosion', { r: 40 }) and friends; see audio-sfx.js for the names.
 export function play(name, opts = {}) {
-  if (!ctx || muted || ctx.state !== 'running' || !SFX[name]) return;
+  if (muted || !soundRuns() || !SFX[name]) return;
   const now = ctx.currentTime;
   if (GAP[name] && now - (last[name] ?? -1) < GAP[name]) return;
   last[name] = now;

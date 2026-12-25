@@ -5,9 +5,15 @@
   "type": "module",
   "license": "LicenseRef-MITNC-1.0",
   "engines": { "node": ">=20.11" },
-  "scripts": { "start": "node index.js" },
+  "scripts": {
+    "start": "node index.js",
+    "e2e": "node --test e2e/play.e2e.js"
+  },
   "dependencies": {
     "qrcode": "^1.5.4",
     "ws": "^8.23.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
   }
 }
