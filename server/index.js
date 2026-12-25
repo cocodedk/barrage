@@ -1,0 +1,58 @@
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { baseUrl } from './lan.js';
+import { qrSvg } from './qr.js';
+import {
+  DEFAULT_PORT, PORT_ENV, LOCALHOST, SITE_ROOT, QR_PATH, SCREEN_PATH, SOURCE_DIR, FILES,
+  CONTENT_TYPES, CONTENT_TYPE_BINARY, HTTP_STATUS,
+} from './constants.js';
+
+/** The file under root a request path may read, or null when it is not on the allow-list. */
+function allowedFile(root, pathname) {
+  if (Object.hasOwn(FILES, pathname)) return path.join(root, FILES[pathname]);
+  const file = path.join(root, decodeURIComponent(pathname));
+  return file.startsWith(path.join(root, SOURCE_DIR) + path.sep) ? file : null;
+}
+
+async function readSite(root, pathname) {
+  const file = allowedFile(root, pathname);
+  if (!file) throw new Error('not allowed');
+  return { body: await readFile(file), type: CONTENT_TYPES[path.extname(file)] ?? CONTENT_TYPE_BINARY };
+}
+
+/** The party pages and the join QR code on one port. */
+export function startServer({ port = DEFAULT_PORT, root = SITE_ROOT } = {}) {
+  const dir = path.resolve(root);
+  let base;
+  const server = http.createServer(async (req, res) => {
+    try {
+      const { pathname } = new URL(req.url, base);
+      const { body, type } = pathname === QR_PATH
+        ? { body: await qrSvg(base), type: CONTENT_TYPES['.svg'] }
+        : await readSite(dir, pathname);
+      res.writeHead(HTTP_STATUS.OK, { 'content-type': type }).end(body);
+    } catch {
+      res.writeHead(HTTP_STATUS.NOT_FOUND).end();
+    }
+  });
+
+  return new Promise((resolve) => server.listen(port, () => {
+    const actual = server.address().port;
+    base = baseUrl(process.env, os.networkInterfaces(), actual);
+    resolve({
+      url: `http://${LOCALHOST}:${actual}`,
+      base,
+      close() {
+        server.closeAllConnections();
+        return new Promise((done) => server.close(done));
+      },
+    });
+  }));
+}
+
+if (process.argv[1] === import.meta.filename) { // import.meta.main needs Node 24; a Raspberry Pi has 20
+  const { base } = await startServer({ port: Number(process.env[PORT_ENV]) || DEFAULT_PORT });
+  console.log(`Big screen: ${base}${SCREEN_PATH}`);
+}
