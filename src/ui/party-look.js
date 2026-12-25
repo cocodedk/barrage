@@ -3,10 +3,11 @@
 import { WORLD_W, WORLD_H } from '../core/terrain-gen.js';
 import { clamp } from '../core/math.js';
 
-// By team, then seat: cool shades for Blue, warm ones for Red.
+// By team, then seat. All four stay the team's own blue or red, only lighter or darker: from the sofa the team
+// counts, and the name tells the players apart.
 const SHADES = [
-  ['#1f5cff', '#9fe0ff', '#b58fff', '#12c9a8'],
-  ['#ff3b30', '#ffb03a', '#ff96b4', '#a8123c'],
+  ['#1f5cff', '#8dbbff', '#1233a0', '#4a94ff'],
+  ['#ff3b30', '#ff9a8c', '#9c1018', '#ff6450'],
 ];
 export const GONE_COLOR = '#8b909c'; // whose player gave up his seat, and his shade with it
 export const soldierColor = (team, seat) => SHADES[team][seat];
