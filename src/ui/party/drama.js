@@ -7,16 +7,16 @@ import { linesFor } from './announce-text.js';
 import { drumHit } from './drama-drums.js';
 
 const BUZZ = { // ms on, off, on ...
-  kill: [45, 70, 45], death: [600], landing: [30], crate: [90], tide: [250, 120, 250], heart: [55, 120, 85],
+  kill: [45, 70, 45], death: [600], landing: [30], crate: [90], heart: [55, 120, 85],
   finale: [800],
 };
 const HEART_TIME = 0.9; // s from one heartbeat to the next
-const TENSE_GLOOM = 0.6; // how dark tension alone makes it, 0 to 1; the tide brings the rest
+const TENSE_GLOOM = 0.6; // how dark full tension makes it, 0 to 1
 const GLOOM_RATE = 1.2; // exp ease rate per second
 
 // send(message) reaches the phones through the server; play(name, options) makes a sound.
 export function createDrama(world, { send, play, rng }) {
-  const { live, teams, level } = world;
+  const { live, teams } = world;
   const falling = new Set(); // the ids of everybody under a parachute
   let { time } = live; // as of the last tick
   let over = false;
@@ -56,7 +56,7 @@ export function createDrama(world, { send, play, rng }) {
 
   function gloomNow() {
     if (over && !d.focus) return 0;
-    return tension(world) * TENSE_GLOOM + (world.liquidY < level.liquid.y ? 1 - TENSE_GLOOM : 0);
+    return tension(world) * TENSE_GLOOM;
   }
 
   function buzz(pattern, ids) { // without ids, everybody
@@ -68,7 +68,7 @@ export function createDrama(world, { send, play, rng }) {
     const dead = events.filter((e) => e.type === 'death');
     const victims = dead.map((e) => e.unit);
     const killers = dead.map((e) => e.by).filter((id) => id !== null && !victims.includes(id));
-    for (const kind of ['crate', 'tide']) if (events.some((e) => e.type === kind)) buzz(BUZZ[kind]);
+    if (events.some((e) => e.type === 'crate')) buzz(BUZZ.crate);
     // both by the round's own clock, so they rest whenever the round does
     if (Math.floor(live.time / HEART_TIME) !== Math.floor(time / HEART_TIME)) buzz(BUZZ.heart, teams.flatMap(alone));
     buzz(BUZZ.landing, landed(events));

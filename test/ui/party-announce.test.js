@@ -54,11 +54,10 @@ test('two deaths in a tick are two lines, each with its own names and its own bi
   assert.deepEqual(both.map((l) => l.story.find((p) => p.color).text), ['P1', 'P2']);
 });
 
-test('a last stand has its hero, and only the tide is bigger', () => {
+test('a last stand has its hero', () => {
   const [stand] = lines(callout('last-stand', 2, null));
   assert.equal(stand.word, 'LAST STAND');
   assert.match(textOf(stand), /P2/);
-  assert.ok(lines({ type: 'tide' })[0].rank > stand.rank);
 });
 
 test('no story keeps a placeholder', () => {
@@ -87,6 +86,6 @@ test('drums get denser and louder with the tension', () => {
 });
 
 test('every special line, the drums, the crate and the countdown have a sound', () => {
-  const special = ['swim', 'own-goal', 'revenge', 'double', 'first-blood', 'last-stand', 'tide'];
+  const special = ['swim', 'own-goal', 'revenge', 'double', 'first-blood', 'last-stand'];
   for (const name of [...special, 'drum', 'whistle', 'count', 'go']) assert.equal(typeof SFX[name], 'function', name);
 });

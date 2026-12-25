@@ -55,14 +55,13 @@ test('a pause holds the countdown, which goes on where it was', () => {
   assert.equal(m.phase, 'countdown');
 });
 
-test('a pause holds the lock, the waits and the tide', () => {
+test('a pause holds the lock, the waits and the wind', () => {
   const m = fighting();
   m.receive({ type: 'fire', id: 1, a: 1, p: 0.6 });
   soldier(m, 2).hp = 0;
-  m.world.live.time = 130;
   run(m, 1);
   m.receive({ type: 'pause' });
-  const now = () => [soldier(m, 1).hands.lockLeft, m.world.live.waiting[0].left, m.world.liquidY];
+  const now = () => [soldier(m, 1).hands.lockLeft, m.world.live.waiting[0].left, m.world.live.nextWind.left];
   const before = now();
   wait(m, 5);
   assert.deepEqual(now(), before);

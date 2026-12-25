@@ -12,7 +12,7 @@ import { firstCrate, stepCrates } from './crates.js';
 import { stepCredit } from './credit.js';
 import { newRecord, stepCallouts } from './callouts.js';
 import { stepStats } from './stats.js';
-import { calmWind, stepWind, stepTide } from './tide.js';
+import { calmWind, stepWind } from './wind.js';
 
 export const TEAM_NAMES = ['Blue', 'Red'];
 
@@ -56,7 +56,6 @@ export function stepLive(world, dt, inputs, rng) {
   const fighting = world.live.phase === 'fight';
   world.live.time += dt;
   stepWind(world, dt, rng);
-  stepTide(world);
   const inputOf = (u) => inputs.get(u.id) ?? NO_INPUT;
   const units = world.teams.flatMap((t) => t.units);
   for (const u of units.filter((v) => v.alive)) {

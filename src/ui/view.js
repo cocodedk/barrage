@@ -154,7 +154,7 @@ function backdrop(g, v, world, cam, fx, t) {
   drawLayers(g, v.layers, cam, t, (i, x0, y0) => i === 0 && drawFlourishes(g, v, world, t, 'far', x0, y0));
   drawFlourishes(g, v, world, t, 'mid');
   drawTerrain(g, v.terrain, v.look, t);
-  drawLiquid(g, v.level, v.look, world.liquidY, t);
+  drawLiquid(g, v.level, v.look, t);
   g.restore();
 }
 

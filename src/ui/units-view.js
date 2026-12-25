@@ -61,7 +61,7 @@ function turnMarker(ctx, world, t) {
 }
 
 export function drawUnits(ctx, v, world, fx, t, dt) {
-  for (const g of fx.graves) if (g.y < world.liquidY) drawGrave(ctx, g.x, g.y); // a tide covers them
+  for (const g of fx.graves) drawGrave(ctx, g.x, g.y);
   const units = world.teams.flatMap((team) => team.units);
   const living = units.filter((u) => u.alive);
   const color = (u) => u.color ?? world.teams[u.team].color; // a party soldier has his own shade
