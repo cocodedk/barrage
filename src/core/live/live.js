@@ -8,6 +8,7 @@ import { TEAM_COLORS } from '../world.js';
 import { newHands, stepHands } from './hands.js';
 import { stepDrop } from './drop.js';
 import { startingLives, enter, stepLives } from './lives.js';
+import { calmWind, stepWind, stepTide } from './tide.js';
 
 const TEAM_NAMES = ['Blue', 'Red'];
 
@@ -25,7 +26,10 @@ export function createLive(level, players, rng) {
   const world = {
     level, terrain: generateTerrain(level.terrain, rng), gravity: level.gravity, wind: 0,
     liquidY: level.liquid.y, teams, projectiles: [], events: [], winner: null,
-    live: { phase: 'fight', time: 0, lives: startingLives(teams), waiting: [], crates: [], stats: {} },
+    live: {
+      phase: 'fight', time: 0, lives: startingLives(teams), waiting: [], crates: [], stats: {},
+      nextWind: calmWind(),
+    },
   };
   for (const u of soldiers) enter(world, u, rng);
   return world;
@@ -43,6 +47,8 @@ const NO_INPUT = {};
 // input stands still.
 export function stepLive(world, dt, inputs, rng) {
   world.live.time += dt;
+  stepWind(world, dt, rng);
+  stepTide(world);
   const inputOf = (u) => inputs.get(u.id) ?? NO_INPUT;
   const units = world.teams.flatMap((t) => t.units);
   for (const u of units.filter((v) => v.alive)) {
