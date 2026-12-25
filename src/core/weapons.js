@@ -61,30 +61,32 @@ function hitscan(world, u, w) {
     const x = cx + d.x * s;
     const y = cy + d.y * s;
     if (x < 0 || x > t.w || y >= t.h) return;
-    if (t.solid(x, y)) return explode(world, x, y, w.r, w.damage);
+    if (t.solid(x, y)) return explode(world, x, y, w.r, w.damage, u.id);
     for (const team of world.teams) {
       for (const v of team.units) {
-        if (v.alive && v.id !== u.id && hitsUnit(v, x, y)) return explode(world, x, y, w.r, w.damage, v.id);
+        if (v.alive && v.id !== u.id && hitsUnit(v, x, y)) return explode(world, x, y, w.r, w.damage, u.id, v.id);
       }
     }
   }
 }
 
 // Fire weapon `w` from soldier `u`. power 0..1; target = { x } for the airstrike.
+// Every shell carries `by`, the shooter's id.
 export function fireWeapon(world, u, w, power, target) {
+  const by = u.id;
   const d = aimDir(u);
   const m = muzzle(u, d);
   world.events.push({ type: 'fire', weapon: w.id, x: m.x, y: m.y });
   if (w.hitscan) return hitscan(world, u, w);
   if (w.planted) {
     const p = dropPoint(u);
-    world.projectiles.push(makeProjectile(w, p.x, p.y, 0, 0));
+    world.projectiles.push(makeProjectile(w, p.x, p.y, 0, 0, { by }));
   } else if (w.target) {
     for (const o of MISSILE_OFFSETS) {
-      world.projectiles.push(makeProjectile(w, target.x + o, -40, 0, MISSILE_SPEED, { kind: 'missile' }));
+      world.projectiles.push(makeProjectile(w, target.x + o, -40, 0, MISSILE_SPEED, { kind: 'missile', by }));
     }
   } else {
     const v = power * MAX_SPEED;
-    world.projectiles.push(makeProjectile(w, m.x, m.y, d.x * v, d.y * v));
+    world.projectiles.push(makeProjectile(w, m.x, m.y, d.x * v, d.y * v, { by }));
   }
 }
