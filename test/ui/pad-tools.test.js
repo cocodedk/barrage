@@ -7,14 +7,14 @@ import { RIGHT_THUMB, START, rig } from './pad-rig.js';
 import { YOU } from './party-rig.js';
 
 // A phone in the middle of a fight, unless `view` or a change to the soldier says otherwise.
-function agent({ view = 'playing', ...change } = {}) {
+function agent({ view = 'playing', master = false, ...change } = {}) {
   const you = { ...YOU, state: 'alive', stock: { airstrike: 1, dynamite: 0 }, ...change };
   const { touches, sent, types } = rig(you);
   const pad = {
     press: touches.press, lift: touches.lift, pick: touches.pick,
     weapon: () => touches.weapon, fire: (aim) => touches.shoot(START, aim),
   };
-  const phone = { view, notice: '', name: 'Sara', team: 0, master: false, you: view === 'playing' ? you : null };
+  const phone = { view, notice: '', name: 'Sara', team: 0, master, you: view === 'playing' ? you : null };
   const joins = [];
   const door = {
     async join(...who) {
@@ -22,7 +22,7 @@ function agent({ view = 'playing', ...change } = {}) {
       Object.assign(phone, { view: 'playing', you });
     },
   };
-  const tools = padTools({ session: { look: () => phone }, door, pad: () => pad });
+  const tools = padTools({ session: { look: () => phone, send: (m) => sent.push(m) }, door, pad: () => pad });
   const call = (name, input) => tools.find((t) => t.name === name).execute(input, {});
   return { call, sent, types, touches, joins, tools };
 }
@@ -123,6 +123,31 @@ test('fire leaves a real thumb alone', async () => {
   assert.deepEqual([touches.thumb.id, sent], [RIGHT_THUMB, []]);
 });
 
+test('run_game presses the button the game master has', async () => {
+  const lobby = agent({ master: true, state: 'lobby', canStart: true });
+  assert.equal((await lobby.call('run_game', { button: 'Start' })).ok, true);
+  assert.deepEqual(lobby.sent, [{ type: 'start' }]);
+  const fight = agent({ master: true });
+  await fight.call('run_game', { button: 'Pause' });
+  assert.deepEqual(fight.sent, [{ type: 'pause' }]);
+});
+
+test('run_game refuses who is not game master, a button that is not there, and a team without players', async () => {
+  const cases = [
+    [{ state: 'lobby', canStart: true }, 'Start'],
+    [{ view: 'join', master: true }, 'Start'],
+    [{ master: true }, 'Start'],
+    [{ master: true, state: 'paused' }, 'Pause'],
+    [{ master: true, state: 'lobby', canStart: false }, 'Start'],
+    [{ master: true }, undefined],
+  ];
+  for (const [phone, button] of cases) {
+    const { call, sent } = agent(phone);
+    await refusesAll(call, 'run_game', [{ button }]);
+    assert.deepEqual(sent, []);
+  }
+});
+
 test('only describe claims to change nothing', () => {
   const readers = agent().tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name);
   assert.deepEqual(readers, ['describe']);
@@ -143,5 +168,5 @@ test('one refused tool does not take the others with it', async (t) => {
   globalThis.document = { modelContext: { registerTool } };
   t.after(() => delete globalThis.document);
   await offerTools(agent().tools);
-  assert.deepEqual(names, ['describe', 'move', 'choose_weapon', 'fire']);
+  assert.deepEqual(names, ['describe', 'move', 'choose_weapon', 'fire', 'run_game']);
 });

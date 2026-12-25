@@ -12,6 +12,8 @@ const MOVES = {
   over: { label: 'Play again', type: 'again' },
 };
 
+export const MASTER_LABELS = [...new Set(Object.values(MOVES).map((m) => m.label))];
+
 // What the button does for this player now, or null when he has none.
 export function masterMove({ state, master, canStart }) {
   const move = master && MOVES[state];
