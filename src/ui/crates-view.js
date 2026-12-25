@@ -1,6 +1,7 @@
 // Party mode's crates: a wooden box under a parachute, in a beam of light that shows from across the room where
 // it comes down, with a label that says what is inside. A crate's (x, y) is the middle of its underside.
-import { INK, INK_SOFT, glow, lighter, makeCanvas, normal, rgba, roundRect } from './sprites.js';
+import { W, INK, INK_SOFT, glow, lighter, makeCanvas, normal, rgba, roundRect } from './sprites.js';
+import { clamp } from '../core/math.js';
 import { drawIcon } from './hud-icons.js';
 import { drawChute } from './party-view.js';
 
@@ -65,9 +66,11 @@ function box(ctx, { x, y, kind }) {
   else drawIcon(ctx, kind, x, y - SIZE / 2, SIZE * 0.68);
 }
 
-function label(ctx, x, y, { label: text, color }) {
+// It stays inside the world, also for a crate at the very edge.
+function label(ctx, crateX, y, { label: text, color }) {
   ctx.font = '900 23px system-ui, sans-serif';
   const w = ctx.measureText(text).width + 24;
+  const x = clamp(crateX, w / 2, W - w / 2);
   roundRect(ctx, x - w / 2, y - LABEL_H / 2, w, LABEL_H, LABEL_H / 2);
   ctx.fillStyle = INK_SOFT;
   ctx.fill();
