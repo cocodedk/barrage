@@ -11,10 +11,10 @@ export function createCamera() {
   return { x: W / 2, y: H / 2, zoom: 1 };
 }
 
-// focus: {x, y} to follow, or null to return to the whole-world view.
-export function stepCamera(cam, focus, dt) {
+// focus: {x, y} to follow, or null to return to the whole-world view. zoom: how close it goes.
+export function stepCamera(cam, focus, dt, zoom = MAX_ZOOM) {
   const k = 1 - Math.exp(-RATE * dt);
-  cam.zoom += ((focus ? MAX_ZOOM : 1) - cam.zoom) * k;
+  cam.zoom += ((focus ? zoom : 1) - cam.zoom) * k;
   const hw = W / 2 / cam.zoom;
   const hh = H / 2 / cam.zoom;
   const tx = focus ? clamp(focus.x, hw, W - hw) : W / 2;

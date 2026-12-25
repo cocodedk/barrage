@@ -26,6 +26,12 @@ test('zoom and centre ease back when the focus goes away', () => {
   assert.ok(Math.abs(cam.x - 960) < 1 && Math.abs(cam.y - 540) < 1);
 });
 
+test('a caller may ask for a closer look', () => {
+  const cam = createCamera();
+  for (let i = 0; i < 240; i++) stepCamera(cam, { x: 400, y: 300 }, 0.02, 2);
+  assert.ok(cam.zoom > 1.99 && cam.zoom <= 2);
+});
+
 test('the view never leaves the world', () => {
   const cam = createCamera();
   run(cam, { x: 0, y: 0 }, 6);

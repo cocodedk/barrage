@@ -26,15 +26,16 @@ import { drawFx, drawFlashTint } from './fx-view.js';
 import { drawHud } from './hud.js';
 
 // keepBake: hold a copy of the fresh terrain bake so replayTerrain can restore it (the title battle).
-// party: { hud, locked } of a party world. hud(ctx, world, state, t) replaces the turn game's HUD
-// (state is the view's v.hud); locked(world, unit) says whose aim is hidden while his shot runs.
-export function createView(canvas, level, world, keepBake = false, { hud = drawHud, locked } = {}) {
+// party: { hud, locked, mood } of a party world. hud(ctx, world, state, t) replaces the turn game's HUD
+// (state is the view's v.hud); locked(world, unit) says whose aim is hidden while his shot runs;
+// mood(ctx) draws between the battlefield and the soldiers.
+export function createView(canvas, level, world, keepBake = false, { hud = drawHud, locked, mood } = {}) {
   const look = lookFor(level);
   const v = {
     canvas, ctx: canvas.getContext('2d'), level, look,
     sky: buildSky(level, look), low: level.pixel ? makeCanvas(W / 4, H / 4) : null,
     lastT: null, now: 0, showHud: true, fit: { css: '', s: 1, ox: 0, oy: 0 },
-    drawHud: hud, locked,
+    drawHud: hud, locked, mood,
     drops: new Map(), // unit id -> age of his drop ring; not reset by warmFrame, so the first drops count
     cursor: null, // { x, y } airstrike target, set by the input layer; null hides the marker
   };
@@ -180,6 +181,7 @@ export function drawFrame(v, world, fx, cam, t = 0) {
     ctx.drawImage(v.low, 0, 0, W, H);
     ctx.imageSmoothingEnabled = true;
   } else backdrop(ctx, v, world, cam, fx, t);
+  v.mood?.(ctx);
   ctx.save();
   camera(ctx, cam, fx);
   if (world.live) drawCrates(ctx, world.live.crates, t); // behind the soldiers
