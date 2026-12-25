@@ -1,6 +1,6 @@
 // One round on the screen: match.js moves the world, this draws it, with its effects and sounds.
 import { createFx } from '../../fx/fx.js';
-import { createCamera, stepCamera } from '../../fx/camera.js';
+import { createCamera, closeIn } from '../../fx/camera.js';
 import { clamp } from '../../core/math.js';
 import { locked } from '../../core/live/hands.js';
 import { createView, drawFrame, warmFrame } from '../view.js';
@@ -64,7 +64,7 @@ export function stepBattle(b, realDt, tick) {
     drain(b);
   });
   b.drama.frame(realDt, b.fx.slowLeft > 0);
-  stepCamera(b.cam, b.drama.focus, realDt, LAST_ZOOM);
+  closeIn(b.cam, b.drama.focus, realDt, LAST_ZOOM);
   if (b.world.winner != null) b.overTime += realDt;
 }
 

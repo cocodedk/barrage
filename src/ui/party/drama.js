@@ -67,7 +67,7 @@ export function createDrama(world, { send, play, rng }) {
   function buzzAll(events) {
     const dead = events.filter((e) => e.type === 'death');
     const victims = dead.map((e) => e.unit);
-    const killers = [...new Set(dead.map((e) => e.by))].filter((id) => id !== null && !victims.includes(id));
+    const killers = dead.map((e) => e.by).filter((id) => id !== null && !victims.includes(id));
     for (const kind of ['crate', 'tide']) if (events.some((e) => e.type === kind)) buzz(BUZZ[kind]);
     // both by the round's own clock, so they rest whenever the round does
     if (Math.floor(live.time / HEART_TIME) !== Math.floor(time / HEART_TIME)) buzz(BUZZ.heart, teams.flatMap(alone));

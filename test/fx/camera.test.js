@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createCamera, stepCamera, MAX_ZOOM } from '../../src/fx/camera.js';
+import { createCamera, stepCamera, closeIn, MAX_ZOOM } from '../../src/fx/camera.js';
 
 const run = (cam, focus, secs) => { for (let i = 0; i < secs * 60; i++) stepCamera(cam, focus, 1 / 60); };
 
@@ -26,10 +26,17 @@ test('zoom and centre ease back when the focus goes away', () => {
   assert.ok(Math.abs(cam.x - 960) < 1 && Math.abs(cam.y - 540) < 1);
 });
 
-test('a caller may ask for a closer look', () => {
+test('closing in on a corner of the world keeps the corner in the picture all the way there and back', () => {
   const cam = createCamera();
-  for (let i = 0; i < 240; i++) stepCamera(cam, { x: 400, y: 300 }, 0.02, 2);
-  assert.ok(cam.zoom > 1.99 && cam.zoom <= 2);
+  const corner = { x: 1920, y: 1080 };
+  const inSight = () => {
+    assert.ok(cam.x + 960 / cam.zoom >= 1919.5, `x ${cam.x}, zoom ${cam.zoom}`);
+    assert.ok(cam.y + 540 / cam.zoom >= 1079.5, `y ${cam.y}, zoom ${cam.zoom}`);
+  };
+  for (let i = 0; i < 180; i++, inSight()) closeIn(cam, corner, 1 / 60, 1.8);
+  assert.ok(cam.zoom > 1.79 && cam.zoom <= 1.8);
+  for (let i = 0; i < 180; i++, inSight()) closeIn(cam, null, 1 / 60, 1.8);
+  assert.ok(cam.zoom < 1.01 && Math.abs(cam.x - 960) < 1);
 });
 
 test('the view never leaves the world', () => {

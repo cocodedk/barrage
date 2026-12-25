@@ -67,7 +67,15 @@ test('a landing ticks once on the phone of whoever lands', () => {
   assert.deepEqual(idsOf(r.buzzes()).flat().toSorted(), [1, 2]);
 });
 
-test('a crate whistles everybody awake', () => {
+test('who lands in the liquid only feels his death', () => {
+  const r = rig(party([1, 1]));
+  r.unit(1).y = 1079;
+  r.run();
+  assert.equal(r.unit(1).alive, false);
+  assert.deepEqual(r.buzzes().map(([ids, pattern]) => [ids, pattern.length]), [[[1], 1]]);
+});
+
+test('a crate buzzes everybody', () => {
   const r = rig(standing([2, 2]));
   r.run(20.1);
   assert.deepEqual(idsOf(r.buzzes()), ['all']);

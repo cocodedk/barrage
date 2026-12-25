@@ -17,9 +17,10 @@ test('coming into the fight fills the phone with his colour', () => {
   assert.equal(flashFor(you('dead', 0), you('alive')), ME);
 });
 
-test('nothing flashes while the fight goes on, nor after a pause', () => {
+test('nothing flashes while the fight goes on, nor after a pause or a lost line', () => {
   assert.equal(flashFor(you('alive'), you('alive', 60)), null);
   assert.equal(flashFor(you('dead', 0), you('dead', 0)), null);
   assert.equal(flashFor(you('paused'), you('alive')), null);
+  assert.equal(flashFor(you('lost'), you('alive')), null);
   assert.equal(flashFor(null, you('lobby')), null);
 });

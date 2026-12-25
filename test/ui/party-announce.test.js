@@ -30,6 +30,10 @@ test('one death is one line, whatever it was: its most special kind is the big w
   assert.equal(death(1, 3, 'kill', 'swim')[0].word, 'SWIMMING LESSON');
 });
 
+test('a kill into the liquid is told as a bath, also when something bigger is the big word', () => {
+  assert.match(textOf(death(1, 3, 'kill', 'first-blood', 'swim')[0]), /BATH|SWIM|SANK/);
+});
+
 test('an own goal names nobody but the one it hit', () => {
   const [line] = death(1, 1, 'own-goal');
   assert.equal(line.word, 'OWN GOAL');
@@ -42,11 +46,12 @@ test('a death nobody caused still has its line, and it ranks lowest', () => {
   assert.ok(line.rank < death(1, 3, 'kill')[0].rank);
 });
 
-test('two deaths in a tick are two lines, each with its own names', () => {
+test('two deaths in a tick are two lines, each with its own names and its own big word', () => {
   const both = lines(
-    { type: 'death', unit: 3, by: 1 }, { type: 'death', unit: 4, by: 2 }, callout('kill', 1, 3), callout('kill', 2, 4),
+    { type: 'death', unit: 3, by: 1 }, { type: 'death', unit: 2, by: 2 }, callout('revenge', 1, 3), callout('own-goal', 2, 2),
   );
-  assert.deepEqual(both.map((l) => l.story.filter((p) => p.color).map((p) => p.text)), [['P1', 'P3'], ['P2', 'P4']]);
+  assert.deepEqual(both.map((l) => l.word), ['REVENGE', 'OWN GOAL']);
+  assert.deepEqual(both.map((l) => l.story.find((p) => p.color).text), ['P1', 'P2']);
 });
 
 test('a last stand has its hero, and only the tide is bigger', () => {
