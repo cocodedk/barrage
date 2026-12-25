@@ -1,7 +1,7 @@
 // The slingshot's geometry: touch points in, { a, p } out.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEAD_ZONE, FULL_PULL, pullAim, strikeX } from '../../src/ui/pad/slingshot.js';
+import { DEAD_ZONE, FULL_PULL, pullAim, pullFor, strikeX } from '../../src/ui/pad/slingshot.js';
 
 const from = { x: 300, y: 200 };
 const pull = (dx, dy) => pullAim(from, { x: from.x + dx, y: from.y + dy });
@@ -33,4 +33,11 @@ test('the airstrike strip spans the whole world and stops at its ends', () => {
   assert.equal(strikeX(-10, 500), 0);
   near(strikeX(250, 500), 0.5);
   assert.equal(strikeX(510, 500), 1);
+});
+
+test('pullFor is the pull that gives an aim', () => {
+  for (const aim of [{ a: Math.PI / 3, p: 1 }, { a: -2, p: 0.5 }, { a: 0, p: 0 }]) {
+    const got = pullAim(from, pullFor(from, aim));
+    assert.ok(Math.abs(got.a - aim.a) < 1e-6 && Math.abs(got.p - aim.p) < 1e-6, JSON.stringify(got));
+  }
 });

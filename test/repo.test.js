@@ -49,8 +49,8 @@ const INERT = [
   /<script type="application\/ld\+json">[\s\S]*?<\/script>/g,
 ];
 
-test('index.html and src contain no external URLs', () => {
-  const files = [...walk(join(root, 'src')), join(root, 'index.html')];
+test('index.html, pad.html and src contain no external URLs', () => {
+  const files = [...walk(join(root, 'src')), join(root, 'index.html'), join(root, 'pad.html')];
   for (const f of files) {
     let text = readFileSync(f, 'utf8');
     if (f.endsWith('index.html')) for (const re of INERT) text = text.replace(re, '');

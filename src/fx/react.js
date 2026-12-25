@@ -62,9 +62,9 @@ function explosion(fx, ev, rng, level) {
   for (let i = 0; i < count(r / 3); i++) spark(fx, rng, x, y, 250 + r * 3);
 }
 
-function death(fx, ev, rng, level) {
+function death(fx, ev, rng, world) {
   if (ev.decisive) startSlowMo(fx); // the kill that decides the match, while it still flies
-  const drowned = level?.liquid && ev.y >= level.liquid.y - GRAVE_LIQUID_MARGIN;
+  const drowned = ev.y >= world?.liquidY - GRAVE_LIQUID_MARGIN;
   if (!drowned) fx.graves.push({ x: ev.x, y: ev.y, unit: ev.unit });
   const c = bodyCentre(ev);
   for (let i = 0; i < 24; i++) spark(fx, rng, c.x, c.y, 260);
@@ -99,7 +99,8 @@ function unitPos(world, id) {
   return null;
 }
 
-// world is optional: land and jump carry only a unit id, so they need it for a position.
+// world is optional: land and jump carry only a unit id, so they need it for a position, and a
+// death needs the height of its liquid.
 export function applyEvent(fx, ev, rng, level, world) {
   switch (ev.type) {
     case 'explosion': explosion(fx, ev, rng, level); break;
@@ -109,7 +110,7 @@ export function applyEvent(fx, ev, rng, level, world) {
         life: 1.4, max: 1.4,
       });
       break;
-    case 'death': death(fx, ev, rng, level); break;
+    case 'death': death(fx, ev, rng, world); break;
     case 'splash': splash(fx, ev, rng, level); break;
     case 'fire': fire(fx, ev, rng); break;
     case 'bounce': dust(fx, rng, ev.x, ev.y, 5); break;

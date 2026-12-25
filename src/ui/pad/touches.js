@@ -2,9 +2,10 @@
 // two thumbs at once are tested with plain numbers. `feel(name)` tells the view what just happened: grab, full,
 // fire, unlock, press or pick. Points are { x, y, across }, `across` being 0..1 over the airstrike strip.
 import { WEAPONS, weaponById } from '../../core/weapons.js';
-import { pullAim } from './slingshot.js';
+import { pullAim, pullFor } from './slingshot.js';
 
 const DIRS = { left: -1, right: 1 };
+export const NO_THUMB = 'agent'; // the pointer id of whoever plays through the page's tools
 
 // How a weapon is fired: 'pull' the slingshot, 'place' a marker on the strip, or 'tap'.
 export function modeOf(id) {
@@ -66,6 +67,15 @@ export function createTouches(send, feel) {
       if (t.thumb?.id !== id) return;
       cancel();
       t.thumb = null;
+    },
+
+    // The same grab, pull and release for a player without thumbs. False while a real thumb is down.
+    shoot(from, aim) {
+      if (t.thumb) return false;
+      t.grab(NO_THUMB, { ...from, across: aim.x });
+      if (aim.p !== undefined) t.drag(NO_THUMB, pullFor(from, aim));
+      t.letGo(NO_THUMB);
+      return true;
     },
 
     pick(id) {

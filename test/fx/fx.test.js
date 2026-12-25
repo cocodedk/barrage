@@ -5,6 +5,7 @@ import { createFx, stepFx } from '../../src/fx/fx.js';
 import { applyEvent } from '../../src/fx/react.js';
 
 const level = { fill: ['#7b5233', '#3b2515'], liquid: { kind: 'water', color: '#2a8fd6', y: 1020 } };
+const sea = { teams: [], liquidY: level.liquid.y };
 const boom = (r) => ({ type: 'explosion', x: 500, y: 400, r });
 const run = (fx, secs) => { for (let i = 0; i < secs * 60; i++) stepFx(fx, 1 / 60); };
 
@@ -72,18 +73,24 @@ test('explosion debris is the only bouncing kind', () => {
 
 test('no gravestone for a death in the liquid, but one just above it', () => {
   const drowned = createFx();
-  applyEvent(drowned, { type: 'death', unit: 2, x: 300, y: 1020 }, makeRng(1), level);
+  applyEvent(drowned, { type: 'death', unit: 2, x: 300, y: 1020 }, makeRng(1), level, sea);
   assert.deepEqual(drowned.graves, []);
   assert.ok(drowned.particles.length > 0);
   const edge = createFx();
-  applyEvent(edge, { type: 'death', unit: 2, x: 300, y: 1016 }, makeRng(1), level);
+  applyEvent(edge, { type: 'death', unit: 2, x: 300, y: 1016 }, makeRng(1), level, sea);
   assert.equal(edge.graves.length, 0);
   const land = createFx();
-  applyEvent(land, { type: 'death', unit: 2, x: 300, y: 1015 }, makeRng(1), level);
+  applyEvent(land, { type: 'death', unit: 2, x: 300, y: 1015 }, makeRng(1), level, sea);
   assert.equal(land.graves.length, 1);
-  const noLevel = createFx();
-  applyEvent(noLevel, { type: 'death', unit: 2, x: 300, y: 2000 }, makeRng(1), undefined);
-  assert.equal(noLevel.graves.length, 1);
+  const noWorld = createFx();
+  applyEvent(noWorld, { type: 'death', unit: 2, x: 300, y: 2000 }, makeRng(1), level);
+  assert.equal(noWorld.graves.length, 1);
+});
+
+test('no gravestone where the tide has risen to', () => {
+  const fx = createFx();
+  applyEvent(fx, { type: 'death', unit: 2, x: 300, y: 900 }, makeRng(1), level, { ...sea, liquidY: 900 });
+  assert.deepEqual(fx.graves, []);
 });
 
 test('death adds sparks and a gravestone', () => {

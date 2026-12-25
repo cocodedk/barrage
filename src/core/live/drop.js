@@ -4,11 +4,11 @@ import { stepUnit, MAX_HP, WALK_SPEED } from '../units.js';
 import { UNIT_HALF_W } from '../physics.js';
 import { pick } from '../rng.js';
 
-const DROP_Y = -20; // his feet, just above the top of the world
-const FALL_SPEED = 250; // px/s
+export const DROP_Y = -20; // the feet, just above the top of the world
+export const FALL_SPEED = 250; // px/s, under any parachute
 
 // A random column of dry ground, or any column at all once the liquid has taken everything.
-function dropColumn({ terrain, liquidY }, rng) {
+export function dropColumn({ terrain, liquidY }, rng) {
   const columns = [];
   for (let x = UNIT_HALF_W; x <= terrain.w - UNIT_HALF_W; x++) columns.push(x);
   const dry = columns.filter((x) => terrain.surfaceY(x) < liquidY);
