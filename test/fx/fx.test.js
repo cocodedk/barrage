@@ -87,12 +87,6 @@ test('no gravestone for a death in the liquid, but one just above it', () => {
   assert.equal(noWorld.graves.length, 1);
 });
 
-test('no gravestone where the tide has risen to', () => {
-  const fx = createFx();
-  applyEvent(fx, { type: 'death', unit: 2, x: 300, y: 900 }, makeRng(1), level, { ...sea, liquidY: 900 });
-  assert.deepEqual(fx.graves, []);
-});
-
 test('death adds sparks and a gravestone', () => {
   const fx = createFx();
   applyEvent(fx, { type: 'death', unit: 2, x: 300, y: 700 }, makeRng(1), level);

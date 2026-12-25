@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng } from '../../src/core/rng.js';
 import { stepLive } from '../../src/core/live/live.js';
-import { TIDE_START } from '../../src/core/live/tide.js';
 import { createDrama } from '../../src/ui/party/drama.js';
 import { DT } from '../core/helpers.js';
 import { everyone, party, standing } from '../core/live/helpers.js';
@@ -81,16 +80,6 @@ test('a crate buzzes everybody', () => {
   assert.deepEqual(idsOf(r.buzzes()), ['all']);
 });
 
-test('the tide buzzes everybody, sounds the siren and is announced', () => {
-  const world = standing([2, 2]);
-  world.live.time = TIDE_START;
-  const r = rig(world);
-  r.run(0.1);
-  assert.deepEqual(idsOf(r.buzzes()), ['all']);
-  assert.ok(r.sounds().includes('tide'));
-  assert.equal(r.d.news.line.word, 'THE TIDE IS RISING');
-});
-
 test('the last stand beats on his phone alone, for as long as he stands alone', () => {
   const world = standing([2, 2]);
   const r = rig(world);
@@ -156,7 +145,7 @@ test('drums rest while the round\'s clock stands still', () => {
   assert.deepEqual(r.sounds(), []);
 });
 
-test('it gets darker with tension, darker still with the tide, and light again after the end', () => {
+test('it gets darker with tension, and light again after the end', () => {
   const world = standing([4, 4]);
   const r = rig(world);
   const settle = () => {
@@ -166,9 +155,7 @@ test('it gets darker with tension, darker still with the tide, and light again a
   const calm = settle();
   world.live.lives = [0, 12];
   const tense = settle();
-  world.liquidY -= 1;
-  const tide = settle();
-  assert.ok(calm < 0.2 && calm < tense && tense < tide && tide <= 1, [calm, tense, tide].join(' '));
+  assert.ok(calm < 0.2 && calm < tense && tense <= 1, `${calm} -> ${tense}`);
   r.d.tick([{ type: 'death', unit: 1, by: null, x: 0, y: 0, decisive: true }]);
   assert.ok(settle() < 0.01);
 });

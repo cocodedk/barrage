@@ -45,8 +45,8 @@ soldier on the screen, and a match ends with a story worth retelling.
 - A soldier drops in over a random spot of dry ground. Under the parachute he can steer, cannot be hurt
   and cannot shoot.
 - Wind changes every 20 s, announced 2 s ahead.
-- **The tide.** At 2:00 the liquid (water or lava) starts to rise by 10 px/s and does not stop. It ends every
-  round.
+- **The liquid never rises** (Babak, 2026-12-25, issue #41). Water or lava stays at the bottom of the map, and only
+  a hole blown deep enough to reach it lets somebody fall in, which is deadly.
 - A round is won when the other team has no soldier and no lives left. Both gone in the same tick is a draw.
 - A match is best of three rounds, each on a different level. A drawn round is played again on a new level.
 
@@ -54,7 +54,7 @@ soldier on the screen, and a match ends with a story worth retelling.
 
 The ground does not survive longer. Simulated with 8 players each firing one r 40 shell every 4 s, averaged
 over the 15 levels, the share of dry ground left was about 97% after 1 minute, 75% after 2, 41% after 3 and
-18% after 4. The tide starts while there is still something to stand on.
+18% after 4. Nothing but the fight ends a round.
 
 How long a shot locks its player, measured in the current core:
 
@@ -72,8 +72,8 @@ So the rule balances itself: the patient shot costs time, the quick one needs co
 
 ## Drama
 
-One number drives most of it: **tension**, 0 to 1, a pure function of lives left, soldiers standing and the
-tide. Everything below uses it or a core event, so all of it can be tested without a screen.
+One number drives most of it: **tension**, 0 to 1, a pure function of lives left and soldiers
+standing. Everything below uses it or a core event, so all of it can be tested without a screen.
 
 | Moment | On the big screen | On the phones |
 |---|---|---|
@@ -82,7 +82,6 @@ tide. Everything below uses it or a core event, so all of it can be tested witho
 | A special kill | FIRST BLOOD, DOUBLE KILL, REVENGE, OWN GOAL, SWIMMING LESSON (knocked into the liquid) | as a kill |
 | A crate drops | Whistle, a light beam and a name tag on the crate | Everybody buzzes |
 | Last soldier, no lives | LAST STAND: edges darken, drums double | That phone beats like a heart until the end |
-| 2:00 | THE TIDE IS RISING, siren, sky darkens | Everybody buzzes |
 | The deciding kill | Slow motion, and the camera closes in on it | Silence, then all phones at once |
 | Match end | Podium and three awards: most kills, longest shot, own worst enemy | Your own numbers |
 
@@ -154,7 +153,7 @@ locked(world, unit) -> bool
 tension(world) -> 0..1
 ```
 
-`world.turn` does not exist in party mode. New events: `drop`, `crate`, `pickup`, `wind`, `tide`, `callout`;
+`world.turn` does not exist in party mode. New events: `drop`, `crate`, `pickup`, `wind`, `callout`;
 `death` gains `by`, and so do `fire` and `damage` (null for a fall).
 
 ### Messages

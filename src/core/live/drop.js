@@ -7,7 +7,7 @@ import { pick } from '../rng.js';
 export const DROP_Y = -20; // the feet, just above the top of the world
 export const FALL_SPEED = 250; // px/s, under any parachute
 
-// A random column of dry ground, or any column at all once the liquid has taken everything. With a
+// A random column of dry ground, or any column at all once none is left. With a
 // team it is on that team's half, the left for team 0, unless that half is all liquid.
 export function dropColumn({ terrain, liquidY }, rng, team) {
   const columns = [];

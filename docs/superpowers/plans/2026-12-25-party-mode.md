@@ -46,6 +46,8 @@ The core, network and drawing lanes share no files and run side by side. **First
 
 ### 4. The tide and the wind
 
+> The tide was removed again on 2026-12-25 (issue #41): the liquid never rises. The wind lives in `src/core/live/wind.js`.
+
 - **Change:** new `src/core/live/tide.js`: raises `world.liquidY` from 2:00 and rolls the wind every 20 s.
   `react.js` reads `world.liquidY` instead of the level's.
 - **Tests:** a round where nobody shoots ends by itself; a soldier standing on the ground drowns when the

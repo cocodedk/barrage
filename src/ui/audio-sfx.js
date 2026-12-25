@@ -97,12 +97,6 @@ export const SFX = {
     tone(a, 'sine', 2300, 620, a.t, 1.2, 0.2, 0.05);
     tone(a, 'sine', 2330, 640, a.t, 1.2, 0.1, 0.05);
   },
-  tide(a) { // siren: three slow whoops
-    for (const s of [0, 0.7, 1.4]) {
-      tone(a, 'sawtooth', 330, 760, a.t + s, 0.6, 0.3, 0.3);
-      tone(a, 'square', 333, 768, a.t + s, 0.6, 0.1, 0.3);
-    }
-  },
   count(a) {
     tone(a, 'square', 440, 440, a.t, 0.16, 0.2);
     tone(a, 'sine', 880, 880, a.t, 0.2, 0.25);

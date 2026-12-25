@@ -17,7 +17,6 @@ const CALLS = [
   { kind: 'double', word: 'DOUBLE KILL', stories: ['{a} GOT {b} TOO', '{a} IS ON A ROLL. SORRY, {b}'] },
   { kind: 'first-blood', word: 'FIRST BLOOD', stories: BLASTS },
   { kind: 'last-stand', word: 'LAST STAND', stories: ['{a} AGAINST THE WORLD', 'IT IS ALL ON YOU, {a}'] },
-  { kind: 'tide', word: 'THE TIDE IS RISING', stories: ['CLIMB!', 'HEAD FOR THE HILLS!'] },
 ];
 
 // The story in pieces { text, color }: a name has its player's colour, the words between have none.
@@ -52,7 +51,7 @@ export function linesFor(world, events, rng) {
     } else if (e.kind === 'last-stand') {
       const a = unit(e.unit);
       lines.push(lineFor([e.kind], { a }, a.color, rng));
-    } else if (e.type === 'tide') lines.push(lineFor([e.type], {}, world.level.liquid.color, rng));
+    }
   }
   return lines;
 }
