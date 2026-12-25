@@ -122,11 +122,11 @@ test('a shell that leaves the world unlocks its shooter', () => {
 
 test('a dead shooter stays locked until his shot has ended', () => {
   const [world, u] = alone();
-  runLive(world, DT, { 1: { aim: { a: UP, p: 1 }, fire: true } });
+  runLive(world, DT, { 1: { aim: { a: UP, p: 0.8 }, fire: true } });
   u.hp = 0;
   runLive(world, MIN_LOCK + 0.5);
   assert.deepEqual([u.alive, locked(world, u)], [false, true]);
-  runLive(world, 2);
+  runLive(world, 1.2); // still dead: his next drop would tie his hands again
   assert.equal(locked(world, u), false);
 });
 
