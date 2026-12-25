@@ -36,7 +36,7 @@ export function createLive(level, players, rng) {
       nextWind: calmWind(), nextCrate: firstCrate(), record: newRecord(),
     },
   };
-  for (const u of soldiers) enter(world, u, rng);
+  for (const u of soldiers) enter(world, u, rng, u.team);
   return world;
 }
 

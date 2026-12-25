@@ -7,17 +7,19 @@ import { pick } from '../rng.js';
 export const DROP_Y = -20; // the feet, just above the top of the world
 export const FALL_SPEED = 250; // px/s, under any parachute
 
-// A random column of dry ground, or any column at all once the liquid has taken everything.
-export function dropColumn({ terrain, liquidY }, rng) {
+// A random column of dry ground, or any column at all once the liquid has taken everything. With a
+// team it is on that team's half, the left for team 0, unless that half is all liquid.
+export function dropColumn({ terrain, liquidY }, rng, team) {
   const columns = [];
   for (let x = UNIT_HALF_W; x <= terrain.w - UNIT_HALF_W; x++) columns.push(x);
   const dry = columns.filter((x) => terrain.surfaceY(x) < liquidY);
-  return pick(rng, dry.length ? dry : columns);
+  const own = dry.filter((x) => (x < terrain.w / 2 ? 0 : 1) === team);
+  return pick(rng, [own, dry, columns].find((c) => c.length));
 }
 
-export function dropIn(world, u, rng) {
+export function dropIn(world, u, rng, team) {
   Object.assign(u, {
-    x: dropColumn(world, rng), y: DROP_Y, vx: 0, vy: 0, peakY: DROP_Y, onGround: false,
+    x: dropColumn(world, rng, team), y: DROP_Y, vx: 0, vy: 0, peakY: DROP_Y, onGround: false,
     hp: MAX_HP, alive: true, chute: true, lastHitBy: null,
   });
   world.events.push({ type: 'drop', unit: u.id, x: u.x, y: u.y });

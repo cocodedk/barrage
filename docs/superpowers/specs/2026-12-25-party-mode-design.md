@@ -40,6 +40,8 @@ soldier on the screen, and a match ends with a story worth retelling.
 - Lives: each team starts with 3 × the size of the larger team, so 1 against 3 is fair. The drop at the start
   of the round costs one life per soldier. A late player adds three; the first drop is his, and what is left is
   shared, so it can bring back teammates who were out.
+- At the start of a round Blue drops in on the left half and Red on the right, so the teams are plain to see.
+  Later drops land anywhere.
 - A soldier drops in over a random spot of dry ground. Under the parachute he can steer, cannot be hurt
   and cannot shoot.
 - Wind changes every 20 s, announced 2 s ahead.
