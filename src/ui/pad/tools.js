@@ -36,6 +36,7 @@ export function padTools({ session, door, pad }) {
       uses_left: you.stock,
       locked: you.locked,
       seconds_until_drop: you.wait,
+      own_numbers: you.tally ?? null, // { kills, deaths }
     };
     return { view, notice, name, team: TEAMS[team] ?? null, game_master: master, soldier };
   }
@@ -118,8 +119,8 @@ export function padTools({ session, door, pad }) {
     name: 'describe',
     title: 'What the phone shows',
     description: 'Says what is on this phone: the view (connecting, join, playing, lost or elsewhere), the player\'s '
-      + 'name and team, whether he is game master, and his soldier\'s state, health, weapons and lock. The battlefield '
-      + 'is on the big screen only.',
+      + 'name and team, whether he is game master, and his soldier\'s state, health, weapons and lock, and his own kills '
+      + 'and deaths once a round or the match has ended. The battlefield is on the big screen only.',
     inputSchema: schema({}),
     annotations: { readOnlyHint: true },
     execute: async () => report(),
@@ -163,9 +164,9 @@ export function padTools({ session, door, pad }) {
     execute: fire,
   }, {
     name: 'run_game',
-    title: 'Start, pause or play again',
-    description: 'Presses the game master\'s one button, which says Start or Play again between fights, and Pause or '
-      + 'Continue during one.',
+    title: 'Start, pause, next round or play again',
+    description: 'Presses the game master\'s one button, which says Start or Play again between matches, Next round '
+      + 'between rounds, and Pause or Continue during one.',
     inputSchema: schema({
       button: { type: 'string', enum: MASTER_LABELS, description: 'What the button says now.' },
     }, ['button']),

@@ -11,6 +11,7 @@ import { startingLives, enter, reinforce, stepLives } from './lives.js';
 import { firstCrate, stepCrates } from './crates.js';
 import { stepCredit } from './credit.js';
 import { newRecord, stepCallouts } from './callouts.js';
+import { stepStats } from './stats.js';
 import { calmWind, stepWind, stepTide } from './tide.js';
 
 export const TEAM_NAMES = ['Blue', 'Red'];
@@ -31,7 +32,7 @@ export function createLive(level, players, rng) {
     level, terrain: generateTerrain(level.terrain, rng), gravity: level.gravity, wind: 0,
     liquidY: level.liquid.y, teams, projectiles: [], events: [], winner: null,
     live: {
-      phase: 'fight', time: 0, lives: startingLives(teams), waiting: [], crates: [], stats: {},
+      phase: 'fight', time: 0, lives: startingLives(teams), waiting: [], crates: [], stats: new Map(),
       nextWind: calmWind(), nextCrate: firstCrate(), record: newRecord(),
     },
   };
@@ -71,5 +72,7 @@ export function stepLive(world, dt, inputs, rng) {
   stepLives(world, dt, rng);
   const events = world.events.slice(before);
   stepCredit(world, events, dt);
-  if (fighting) stepCallouts(world, events);
+  if (!fighting) return;
+  stepCallouts(world, events);
+  stepStats(world, events);
 }

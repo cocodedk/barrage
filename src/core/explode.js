@@ -11,11 +11,12 @@ export const bodyCentre = (unit) => ({ x: unit.x, y: unit.y - 10 });
 // Damage left at distance d from the centre of a blast of radius r.
 export const blastDamage = (damage, r, d) => Math.max(0, Math.round(damage * (1 - d / r)));
 
-// Take hp off a living soldier and report it. Death itself is settled by resolveDeaths.
-export function hurt(world, unit, amount) {
+// Take hp off a living soldier and report it, with whose blast it was (null for a fall). Death
+// itself is settled by resolveDeaths.
+export function hurt(world, unit, amount, by = null) {
   if (!unit.alive || amount <= 0) return;
   unit.hp = Math.max(0, unit.hp - amount);
-  world.events.push({ type: 'damage', unit: unit.id, amount, ...bodyCentre(unit) });
+  world.events.push({ type: 'damage', unit: unit.id, amount, by, ...bodyCentre(unit) });
 }
 
 function push(unit, dx, dy, d, strength) {
@@ -70,7 +71,7 @@ export function explode(world, x, y, r, damage, by = null, direct = null) {
       if (d >= r + REACH && u.id !== direct) continue;
       const amount = u.id === direct ? damage : blastDamage(damage, r, d);
       u.lastHitBy = by; // for the damage and the push, and whatever they lead to
-      hurt(world, u, amount);
+      hurt(world, u, amount, by);
       const fall = Math.max(0, 1 - d / (r + REACH));
       push(u, c.x - x, c.y - y, d, fall * Math.max(amount, damage * 0.3) * KNOCKBACK);
     }

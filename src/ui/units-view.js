@@ -70,7 +70,7 @@ export function drawUnits(ctx, v, world, fx, t, dt) {
   ctx.textBaseline = 'middle';
   if (world.live) { // behind the soldiers, so neither hides anybody
     drawDropRings(ctx, living, v.drops, dt);
-    drawNameTags(ctx, living);
+    drawNameTags(ctx, living.filter((u) => u.y > 0)); // a name falls in with its soldier, not before him
   }
   for (const u of units) {
     const s = visual(v, u, dt);

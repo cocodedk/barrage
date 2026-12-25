@@ -9,6 +9,7 @@ const MOVES = {
   dead: PAUSE,
   out: PAUSE,
   paused: { label: 'Continue', type: 'pause' }, // the same message pauses and goes on
+  between: { label: 'Next round', type: 'again' }, // which starts by itself, only later
   over: { label: 'Play again', type: 'again' },
 };
 

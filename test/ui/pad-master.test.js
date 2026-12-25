@@ -21,6 +21,10 @@ test('a paused fight goes on with the same message', () => {
   assert.equal(move('paused').type, 'pause');
 });
 
+test('between rounds the game master can have the next one at once', () => {
+  assert.deepEqual([move('between').label, move('between').type], ['Next round', 'again']);
+});
+
 test('after the match there is Play again, unless a team has left', () => {
   assert.deepEqual([move('over').type, move('over').ready], ['again', true]);
   assert.equal(move('over', { canStart: false }).ready, false);

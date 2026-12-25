@@ -1,11 +1,15 @@
-// The party's other screens: paused, the round's winner, and why there is no party yet.
-import { h, shell } from '../screens/dom.js';
+// The party's other screens: the countdown, paused, the round's winner, and why there is no party yet. A screen with
+// count() has seconds to show, and is asked on every frame.
+import { h, replayClass, shell } from '../screens/dom.js';
 import { confetti } from '../screens/roundend.js';
+import { play } from '../audio.js';
+import { TEAM_NAMES } from '../../core/live/live.js';
+import { TEAM_COLORS } from '../../core/world.js';
 import { joinCard, logo, nextStep } from './lobby.js';
 import { portrait } from './portrait.js';
 
 // Late guests can still join while nobody is fighting.
-const lateJoin = (url) => h('aside', 'late', h('p', 'join-how', 'Join in'), joinCard(url));
+export const lateJoin = (url) => h('aside', 'late', h('p', 'join-how', 'Join in'), joinCard(url));
 
 export function pausedScreen(match, url) {
   const el = shell('party-card dim', 'Paused');
@@ -20,28 +24,62 @@ export function pausedScreen(match, url) {
   };
 }
 
-export function overScreen(match, url) {
-  const { winner, teams, level } = match.world;
-  const el = shell('party-card roundend dim');
-  const banner = h('div', 'banner team');
-  if (winner === 'draw') {
-    banner.append(h('h2', 'banner-title', 'Draw!'), h('p', 'sub', 'Nobody is left standing.'));
+const secondsLeft = (match) => Math.max(1, Math.ceil(match.left));
+
+export function countdownScreen(match) {
+  const number = h('strong', 'count');
+  const el = shell('countdown');
+  el.append(number);
+  return {
+    el,
+    count() {
+      const seconds = String(secondsLeft(match));
+      if (number.textContent === seconds) return;
+      number.textContent = seconds;
+      replayClass(number, 'pop');
+      play('count');
+    },
+  };
+}
+
+// Leaves by itself.
+export function goScreen() {
+  play('go');
+  const el = shell('countdown');
+  el.append(h('strong', 'count go', 'Go!'));
+  return { el };
+}
+
+// The match so far, or its result: Blue 1 : 0 Red.
+export function score({ wins }) {
+  const side = (team) => {
+    const el = h('span', 'score-side', h('span', 'score-name', TEAM_NAMES[team]), h('b', 'score-wins', wins[team]));
+    el.style.setProperty('--team', TEAM_COLORS[team]);
+    return el;
+  };
+  return h('p', 'score', side(0), h('span', 'score-colon', ':'), side(1));
+}
+
+export function roundScreen(match, url) {
+  const { series, world } = match;
+  const el = shell('party-card roundend round');
+  const banner = h('div', 'banner team', h('p', 'kicker', `Round ${series.round}`));
+  if (world.winner === 'draw') {
+    banner.append(h('h2', 'banner-title', 'Draw!'), h('p', 'sub', 'Nobody is left standing, so this round is played again.'));
   } else {
-    const team = teams[winner];
+    const team = world.teams[world.winner];
     banner.style.setProperty('--team', team.color);
     const row = h('div', 'winners', ...team.units.map((u) => h('figure', 'winner', portrait(u), h('figcaption', '', u.name))));
-    banner.append(h('h2', 'banner-title', `${team.name} wins!`), h('p', 'sub', level.name), row);
+    banner.append(h('h2', 'banner-title', `${team.name} wins!`), row);
     el.append(confetti());
   }
   const next = h('p', 'next');
-  el.append(banner, next, lateJoin(url));
-  return {
-    el,
-    update() {
-      next.textContent = nextStep(match, 'Play again');
-      next.classList.toggle('ready', match.canStart());
-    },
-  };
+  el.append(banner, score(series), next, lateJoin(url));
+  function count() {
+    const text = match.canStart() ? `Next round in ${secondsLeft(match)}` : nextStep(match);
+    if (next.textContent !== text) next.textContent = text;
+  }
+  return { el, count };
 }
 
 function notice(title, ...text) {

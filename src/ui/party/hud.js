@@ -3,12 +3,16 @@
 import { W, INK, rgba, shade } from '../sprites.js';
 import { panel, text, wind } from '../hud.js';
 import { DROP_WAIT } from '../../core/live/lives.js';
+import { WINS_NEEDED } from '../../core/live/series.js';
 
 const TOP = 20;
 const TEAM_W = 500;
 const TEAM_H = 116;
 const CHIP = 19; // radius of a player's mark
 const CHIP_STEP = 52;
+const STAR = 15; // radius of the mark of a round won
+const STAR_STEP = 38;
+const GOLD = '#ffd24a';
 const WIND_SCALE = 1.4;
 
 const minutes = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -52,8 +56,24 @@ function chip(ctx, u, x, y, wait) {
   ctx.stroke();
 }
 
+// A round won, or the place of one still to win.
+function star(ctx, x, y, won) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? STAR * 0.45 : STAR;
+    ctx.lineTo(x + r * Math.sin((i * Math.PI) / 5), y - r * Math.cos((i * Math.PI) / 5));
+  }
+  ctx.closePath();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = won ? INK : 'rgba(255,255,255,0.4)';
+  ctx.stroke();
+  if (!won) return;
+  ctx.fillStyle = GOLD;
+  ctx.fill();
+}
+
 // Mirrored for the team on the right, lives always on the outside.
-function teamPanel(ctx, team, { lives, waiting }, right) {
+function teamPanel(ctx, team, { lives, waiting, wins }, right) {
   const left = right ? W - TOP - TEAM_W : TOP;
   const at = (dx) => (right ? left + TEAM_W - dx : left + dx);
   const align = right ? 'right' : 'left';
@@ -61,6 +81,8 @@ function teamPanel(ctx, team, { lives, waiting }, right) {
   heart(ctx, at(56), TOP + 60, 30, lives[team.id] ? team.color : 'rgba(255,255,255,0.18)');
   text(ctx, String(lives[team.id]), at(104), TOP + 62, 84, '#ffffff', align, 900);
   text(ctx, team.name.toUpperCase(), at(226), TOP + 34, 36, shade(team.color, 0.45), align, 900);
+  const stars = 226 + ctx.measureText(team.name.toUpperCase()).width + 36;
+  for (let i = 0; i < WINS_NEEDED; i++) star(ctx, at(stars + i * STAR_STEP), TOP + 33, i < wins[team.id]);
   team.units.forEach((u, i) => {
     chip(ctx, u, at(226 + CHIP + i * CHIP_STEP), TOP + 80, waiting.find((w) => w.unit === u.id));
   });

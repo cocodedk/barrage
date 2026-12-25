@@ -12,7 +12,8 @@ import { connect } from './net.js';
 import { createMatch } from './match.js';
 import { createBattle, stepBattle, drawBattle } from './battle.js';
 import { lobbyScreen } from './lobby.js';
-import { pausedScreen, overScreen, offlineScreen, takenScreen } from './cards.js';
+import { countdownScreen, goScreen, pausedScreen, roundScreen, offlineScreen, takenScreen } from './cards.js';
+import { podiumScreen } from './podium.js';
 import { partyTools } from './tools.js';
 
 const canvas = document.getElementById('game');
@@ -39,21 +40,25 @@ function line(state, url = null) {
 }
 const showing = () => (app.line === 'ready' ? match.phase : app.line ?? 'offline');
 
-// The fight and its last blast have the canvas to themselves.
+// Each gets the name of the screen before it. The fight and its last blast have the canvas to themselves, but for
+// the word that starts them.
 const SCREENS = {
   offline: offlineScreen,
   taken: takenScreen,
   lobby: () => lobbyScreen(match, app.url),
-  loading: () => loadingScreen(match.level, 'Party'),
+  loading: () => loadingScreen(match.level, `Round ${match.series.round}`),
+  countdown: () => countdownScreen(match),
+  fight: (from) => (from === 'countdown' ? goScreen() : null),
   paused: () => pausedScreen(match, app.url),
-  over: () => overScreen(match, app.url),
+  between: () => roundScreen(match, app.url),
+  over: () => podiumScreen(match, app.url),
 };
 
 function refresh() {
   const now = showing();
   if (now !== app.shown) {
+    app.screen = SCREENS[now]?.(app.shown) ?? null;
     app.shown = now;
-    app.screen = SCREENS[now]?.() ?? null;
     stage.show(app.screen);
     if (now === 'loading') load();
     if (now === 'lobby' || now === 'offline' || now === 'taken') backdrop();
@@ -83,7 +88,7 @@ function load() {
     },
     (battle) => {
       app.battle = battle;
-      match.fight();
+      match.countDown();
       refresh();
     },
   );
@@ -97,10 +102,9 @@ function frame(dt, t) {
   const t0 = performance.now();
   if (battle) {
     if (match.phase !== 'paused') stepBattle(battle, dt, match.tick);
-    if (match.phase === 'ending' && battle.overTime > ROUND_END_DELAY) {
-      match.finish();
-      refresh();
-    }
+    if (match.phase === 'ending' && battle.overTime > ROUND_END_DELAY) match.finish();
+    if (showing() !== app.shown) refresh();
+    app.screen?.count?.();
   } else if (attract) {
     replayAttract(attract);
     stepMatch(attract, dt, null);

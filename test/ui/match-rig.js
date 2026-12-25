@@ -16,11 +16,27 @@ export function match(...messages) {
 }
 export const BOTH = [join(1, 0), join(2, 1)];
 
+// From a level being loaded to the fight.
+export function begin(m) {
+  m.enter();
+  m.countDown();
+  while (m.phase === 'countdown') run(m, 1);
+}
+
+// The round ends on the next tick: for `winner`, a team, or in a draw.
+export function end(m, winner) {
+  for (const { id, units } of m.world.teams) {
+    if (id === winner) continue;
+    m.world.live.lives[id] = 0;
+    for (const u of units) Object.assign(u, { chute: false, hp: 0 });
+  }
+  run(m, 1);
+}
+
 // Two players in a round, both on the ground.
 export function fighting() {
   const m = match(...BOTH, { type: 'start' });
-  m.enter();
-  m.fight();
+  begin(m);
   for (const u of soldiers(m)) {
     const x = u.id * 600;
     const y = m.world.terrain.surfaceY(x) - 1;
