@@ -1,0 +1,126 @@
+/* The phone's controls. One dark background, one light: --me, the soldier's own colour. Everything is laid out
+   from the pad's own size (cqw, cqh): landscape first, stacked in portrait. */
+:root {
+  --night: #05060b;
+  --ink: #f4f6ff;
+  --ink-dim: rgba(244, 246, 255, 0.62);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+html, body {
+  margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none;
+  background: var(--night); color: var(--ink); font-family: var(--font);
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+body { position: fixed; inset: 0; display: flex; flex-direction: column; }
+button { font: inherit; color: inherit; border: 0; padding: 0; touch-action: none; }
+#pad { position: relative; flex: 1; min-height: 0; container-type: size; }
+
+.pad {
+  --key: clamp(64px, 23cqh, 100px);
+  --edge: 28px;
+  --sun: 75% 50%; /* where the light stands: behind the slingshot */
+  position: absolute; inset: 0; overflow: hidden;
+  background:
+    radial-gradient(ellipse 60cqmax 90cqmin at var(--sun), color-mix(in srgb, var(--me) 17%, transparent), transparent),
+    radial-gradient(ellipse 34cqw 60cqh at 12% 100%, color-mix(in srgb, var(--me) 10%, transparent), transparent),
+    var(--night);
+}
+.pad-stage { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pad-area { position: absolute; inset: 18px 0 0 clamp(46%, 456px, 56%); }
+
+/* health: one bar along the top edge; what a hit took stays white for a moment */
+.pad-health {
+  position: absolute; top: 8px; left: 14px; right: 14px; height: 8px; border-radius: 4px; overflow: hidden;
+  background: rgba(255, 255, 255, 0.09); pointer-events: none;
+}
+.pad-health i { position: absolute; inset: 0; border-radius: 4px;
+  transform: translateX(calc((var(--hp) - 1) * 100%)); }
+.pad-lost { background: #fff; transition: transform 0.5s ease-in 0.35s; }
+.pad-left-hp { background: var(--me); transition: transform 0.12s ease-out; }
+.low .pad-left-hp { animation: low 0.7s ease-in-out infinite alternate; }
+@keyframes low { to { background: color-mix(in srgb, var(--me) 45%, #fff); } }
+
+/* walk and jump; the padding catches a thumb that lands beside a key, as the eyes are on the big screen */
+.pad-moves {
+  position: absolute; left: 0; bottom: 0; padding: 12px 56px 20px var(--edge);
+  display: grid; grid-template-columns: repeat(4, calc(var(--key) / 2 + 4px)); row-gap: 2px;
+}
+.pad-key {
+  width: var(--key); height: var(--key); border-radius: 50%; justify-self: center;
+  background: color-mix(in srgb, var(--me) 13%, rgba(255, 255, 255, 0.05));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--me) 45%, transparent);
+  transition: background 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+.pad-key svg { width: 50%; height: 50%; display: block; margin: auto; fill: none; stroke: var(--ink);
+  stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pad-jump { grid-area: 1 / 2 / 2 / 4; }
+.pad-left { grid-area: 2 / 1 / 3 / 3; }
+.pad-right { grid-area: 2 / 3 / 3 / 5; }
+.pad-key.on {
+  background: var(--me); transform: scale(0.94); transition-duration: 0s;
+  box-shadow: 0 0 34px 4px color-mix(in srgb, var(--me) 60%, transparent);
+}
+
+/* weapons */
+.pad-weapons { position: absolute; top: 30px; left: var(--edge); }
+.pad-weapons, .pad-group { display: flex; gap: 8px; }
+.pad-group:empty { display: none; }
+.pad-weapon {
+  position: relative; width: 64px; height: 64px; border-radius: 18px; background: rgba(255, 255, 255, 0.05);
+  transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.pad-weapon canvas { width: 52px; height: 52px; display: block; margin: auto; opacity: 0.85; transition: opacity 0.2s; }
+.pad-weapon.on {
+  background: color-mix(in srgb, var(--me) 42%, transparent); transform: scale(1.06);
+  box-shadow: inset 0 0 0 2.5px var(--me), 0 0 24px color-mix(in srgb, var(--me) 45%, transparent);
+}
+.pad-weapon.on canvas { opacity: 1; }
+.pad-weapon:active { transform: scale(0.94); }
+.pad-pips { position: absolute; left: 0; right: 0; bottom: -10px; display: flex; justify-content: center; gap: 4px; }
+.pad-pips i { width: 6px; height: 6px; border-radius: 50%; background: var(--me); }
+.locked .pad-weapons { opacity: 0.3; }
+
+/* nothing to control: a word or the seconds fill the phone */
+.pad-weapons, .pad-moves, .pad-stage, .pad-health { transition: opacity 0.25s; }
+.away :is(.pad-weapons, .pad-moves, .pad-stage, .pad-health) { opacity: 0; }
+.away :is(.pad-weapons, .pad-moves, .pad-area) { pointer-events: none; }
+.pad-veil {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 2cqmin;
+  text-align: center; pointer-events: none; opacity: 0; transition: opacity 0.25s;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--me) 34%, transparent), transparent 72cqmax);
+}
+.away .pad-veil { opacity: 1; }
+.pad-word { font-size: min(26cqh, 17cqw); font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+.pad-line { margin: 0; font-size: max(18px, 4.6cqmin); font-weight: 600; color: var(--ink-dim); max-width: 88cqw; text-wrap: balance; }
+.pad-veil[data-state="out"] { filter: saturate(0.35); }
+.pad-veil[data-state="out"] .pad-word { font-size: min(52cqh, 34cqw); text-transform: uppercase; }
+.pad-veil[data-state="dead"] .pad-word { font-size: 56cqmin; font-variant-numeric: tabular-nums; }
+.pad-veil[data-state="dead"]::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 84cqmin; height: 84cqmin; border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: conic-gradient(var(--me) calc(var(--left) * 1turn), rgba(255, 255, 255, 0.09) 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 11px), #000 calc(100% - 10px));
+}
+.tick { animation: tick 0.45s cubic-bezier(0.2, 1.5, 0.4, 1); }
+@keyframes tick { from { transform: scale(1.35); opacity: 0.2; } }
+
+@container (orientation: portrait) {
+  .pad { --key: clamp(64px, 24cqw, 108px); --edge: 22px; --sun: 50% 53%; }
+  .pad-weapons { left: 12px; right: 12px; justify-content: center; flex-wrap: wrap; row-gap: 16px; }
+  .pad-moves { right: 0; padding: 12px var(--edge) 26px; display: flex; gap: 12px; }
+  .pad-jump { order: 1; margin-left: auto; }
+  .pad-area { inset: 190px 0 calc(var(--key) + 44px); }
+}
+
+/* the try-out bar: not part of the pad, and made to look it */
+#tryout {
+  display: flex; align-items: center; gap: 12px; height: 34px; padding: 0 14px; font-size: 13px;
+  background: #1b1d24; color: #aab0bf; border-bottom: 1px dashed #4a4f5e;
+}
+#tryout b { flex: 1; color: #fff; }
+#tryout button { align-self: stretch; padding: 0 18px; background: #333743; color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tick, .low .pad-left-hp { animation: none; }
+}
