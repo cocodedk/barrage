@@ -14,6 +14,8 @@ import { newHand, takeMessage, tickInput } from './hand.js';
 const COUNTDOWN = 3; // s over the still battlefield, before everybody falls
 const BETWEEN = 6; // s the winner of a round is shown
 const NO_INPUTS = new Map();
+// What a phone shows, but for the countdown, the fight and its last blast: there it depends on the soldier.
+const STATES = { lobby: 'lobby', loading: 'lobby', paused: 'paused', between: 'between', over: 'over' };
 
 export function createMatch(send, rng) {
   const m = {
@@ -26,9 +28,9 @@ export function createMatch(send, rng) {
       else if (m.players.has(msg.id)) takeMessage(m.players.get(msg.id).hand, msg);
       if (m.phase !== 'fight') tell(); // in a fight every tick does
     },
-    // The new round's world, or null when a team has emptied since the start.
+    // The new round's world, or null when a team has emptied since the start: from the lobby the match goes on.
     enter() {
-      if (!bothTeams()) Object.assign(m, { phase: 'lobby', series: newSeries() });
+      if (!bothTeams()) m.phase = 'lobby';
       else {
         m.world = createLive(m.level, here(), rng);
         m.world.live.wins = m.series.wins; // for the HUD
@@ -132,14 +134,11 @@ export function createMatch(send, rng) {
     },
   };
 
-  // What a phone shows in each phase but the fight and its countdown, where it depends on the soldier.
-  const ended = () => (isDecided(m.series) ? 'over' : 'between');
-  const STATES = { lobby: () => 'lobby', loading: () => 'lobby', paused: () => 'paused', ending: ended, between: ended, over: ended };
-
-  // His own numbers once a round has ended: those of the round, or of the whole match when that was the last one.
+  // His own numbers beside the winners: those of the round, or on the podium of the whole match.
   function tally(p) {
-    if (m.world?.live.phase !== 'over') return {};
-    const { kills, deaths } = (isDecided(m.series) ? m.series.tallies : m.world.live.stats).get(p.id) ?? newTally();
+    const tallies = { between: m.world?.live.stats, over: m.series.tallies }[m.phase];
+    if (!tallies) return {};
+    const { kills, deaths } = tallies.get(p.id) ?? newTally();
     return { tally: { kills, deaths } };
   }
 
@@ -148,10 +147,11 @@ export function createMatch(send, rng) {
     const u = soldierOf(p);
     const { weapon, stock } = u?.hands ?? newHands();
     const wait = u && m.world.live.waiting.find((w) => w.unit === u.id)?.left;
+    const still = m.phase === 'countdown' ? m.left : 0; // s before that wait begins
     const inFight = () => (u?.alive ? 'alive' : wait == null ? 'out' : 'dead');
     return {
       id: p.id, hp: u ? u.hp : MAX_HP, weapon, stock, locked: !!u && locked(m.world, u),
-      state: STATES[m.phase]?.() ?? inFight(), wait: wait ?? 0, color: p.color, canStart: bothTeams(),
+      state: STATES[m.phase] ?? inFight(), wait: wait ? wait + still : 0, color: p.color, canStart: bothTeams(),
       ...tally(p),
     };
   }

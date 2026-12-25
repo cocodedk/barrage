@@ -101,6 +101,38 @@ test('who joins between rounds falls with the others in the next one', () => {
   assert.deepEqual(soldiers(m).map((u) => [u.id, u.alive]), [[1, true], [2, true], [3, true]]);
 });
 
+test('the score survives a team that empties while the next level loads', () => {
+  const m = between();
+  m.receive({ type: 'again' });
+  m.receive({ type: 'left', id: 2 });
+  m.enter();
+  m.receive(join(2, 1, { back: true }));
+  m.receive({ type: 'start' });
+  assert.deepEqual([m.phase, m.series.round, m.series.wins], ['loading', 2, [1, 0]]);
+});
+
+test('who joins in the countdown is told his whole wait', () => {
+  const m = counting();
+  wait(m, 1);
+  m.receive(join(3, 0));
+  assert.equal(Math.round(m.last(3).wait), 5); // the rest of the countdown, and 3 s
+  wait(m, 2.1);
+  assert.equal(Math.round(m.you(m.players.get(3)).wait), 3);
+});
+
+test('the display of the next round shows the rounds won so far', () => {
+  const m = between();
+  m.receive({ type: 'again' });
+  begin(m);
+  assert.deepEqual(m.world.live.wins, [1, 0]);
+});
+
+test('when the server goes in the middle of a match, the next one starts at nothing', () => {
+  const m = between();
+  m.reset();
+  assert.deepEqual([m.phase, m.series.wins], ['lobby', [0, 0]]);
+});
+
 test('two wins end the match', () => {
   const m = between(1);
   round(m, 0);
@@ -125,11 +157,12 @@ test('a phone hears its own numbers: of the round after a round, of the match af
   assert.equal(m.you(m.players.get(1)).tally, undefined);
   soldier(m, 2).lastHitBy = 1;
   end(m, 0);
-  assert.deepEqual(m.last(1).tally, { kills: 1, deaths: 0 });
   m.finish();
+  assert.deepEqual(m.last(1).tally, { kills: 1, deaths: 0 });
   m.receive({ type: 'again' });
   begin(m);
   soldier(m, 2).lastHitBy = 1;
   end(m, 0);
+  m.finish();
   assert.deepEqual([1, 2].map((id) => m.you(m.players.get(id)).tally), [{ kills: 2, deaths: 0 }, { kills: 0, deaths: 2 }]);
 });

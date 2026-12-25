@@ -1,26 +1,35 @@
 // When the whole phone lights up, and in which colour.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { flashFor } from '../../src/ui/pad/flash.js';
+import { createFlash } from '../../src/ui/pad/flash.js';
 
 const ME = '#1f5cff';
-const you = (state, hp = 100) => ({ state, hp, color: ME });
+const you = (state, hp = 100, locked = false) => ({ state, hp, locked, color: ME });
+const falling = you('alive', 100, true);
+// What the last of these messages does.
+const last = (...messages) => messages.map(createFlash()).at(-1);
 
-test('a death flashes red, also when it ends the round', () => {
-  const red = flashFor(you('alive', 40), you('dead', 0));
+test('a death flashes red once, also when it ends the round', () => {
+  const red = last(you('alive', 40), you('dead', 0));
   assert.match(red, /^#f/);
-  assert.equal(flashFor(you('alive', 40), you('over', 0)), red);
+  assert.equal(last(you('alive', 40), you('out', 0)), red);
+  assert.equal(last(you('alive', 40), you('dead', 0), you('dead', 0)), null);
 });
 
-test('coming into the fight fills the phone with his colour', () => {
-  assert.equal(flashFor(you('lobby'), you('alive')), ME);
-  assert.equal(flashFor(you('dead', 0), you('alive')), ME);
+test('his colour fills the phone when he lands, not while he still falls', () => {
+  for (const before of [you('lobby'), you('dead', 0)]) {
+    assert.equal(last(before, falling), null);
+    assert.equal(last(before, falling, you('alive')), ME);
+  }
+});
+
+test('a pause under the parachute does not cost him his landing', () => {
+  assert.equal(last(you('lobby'), falling, you('paused', 100, true), falling, you('alive')), ME);
 });
 
 test('nothing flashes while the fight goes on, nor after a pause or a lost line', () => {
-  assert.equal(flashFor(you('alive'), you('alive', 60)), null);
-  assert.equal(flashFor(you('dead', 0), you('dead', 0)), null);
-  assert.equal(flashFor(you('paused'), you('alive')), null);
-  assert.equal(flashFor(you('lost'), you('alive')), null);
-  assert.equal(flashFor(null, you('lobby')), null);
+  assert.equal(last(falling, you('alive')), null);
+  assert.equal(last(you('lobby'), you('alive'), you('alive', 60, true), you('alive', 60)), null);
+  assert.equal(last(you('alive'), you('paused'), you('alive')), null);
+  assert.equal(last(you('alive'), you('lost'), you('alive')), null);
 });

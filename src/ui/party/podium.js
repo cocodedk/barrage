@@ -2,7 +2,7 @@
 import { h, shell } from '../screens/dom.js';
 import { confetti } from '../screens/roundend.js';
 import { awards } from '../../core/live/series.js';
-import { lateJoin, score } from './cards.js';
+import { lateJoin, score, winnersOf } from './cards.js';
 import { nextStep } from './lobby.js';
 import { portrait } from './portrait.js';
 
@@ -48,7 +48,7 @@ export function podiumScreen(match, url) {
   const { series, world } = match;
   const team = world.teams[world.winner];
   const killsOf = (u) => series.tallies.get(u.id).kills;
-  const best = [...team.units].sort((a, b) => killsOf(b) - killsOf(a));
+  const best = winnersOf(match).toSorted((a, b) => killsOf(b) - killsOf(a));
   const betterThan = (u) => best.filter((v) => killsOf(v) > killsOf(u)).length;
   const el = shell('party-card roundend podium');
   el.style.setProperty('--team', team.color);

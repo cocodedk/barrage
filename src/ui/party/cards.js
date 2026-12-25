@@ -60,6 +60,9 @@ export function score({ wins }) {
   return h('p', 'score', side(0), h('span', 'score-colon', ':'), side(1));
 }
 
+// The winning team, but for soldiers whose player has given up his seat: never more than its four seats.
+export const winnersOf = ({ world, players }) => world.teams[world.winner].units.filter((u) => players.has(u.id));
+
 export function roundScreen(match, url) {
   const { series, world } = match;
   const el = shell('party-card roundend round');
@@ -69,7 +72,7 @@ export function roundScreen(match, url) {
   } else {
     const team = world.teams[world.winner];
     banner.style.setProperty('--team', team.color);
-    const row = h('div', 'winners', ...team.units.map((u) => h('figure', 'winner', portrait(u), h('figcaption', '', u.name))));
+    const row = h('div', 'winners', ...winnersOf(match).map((u) => h('figure', 'winner', portrait(u), h('figcaption', '', u.name))));
     banner.append(h('h2', 'banner-title', `${team.name} wins!`), row);
     el.append(confetti());
   }

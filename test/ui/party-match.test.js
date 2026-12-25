@@ -78,7 +78,7 @@ test('the round ends when a team is gone; nothing moves or fires any more', () =
   m.receive({ type: 'move', id: 1, dir: 1 });
   end(m, 0);
   assert.equal(m.phase, 'ending');
-  assert.deepEqual(m.heard().map((y) => y.state), ['between', 'between']);
+  assert.deepEqual([1, 2].map((id) => m.you(m.players.get(id)).state), ['alive', 'out']); // the news comes with the card
   const { x } = soldier(m, 1);
   run(m, 1);
   assert.equal(soldier(m, 1).x, x);
