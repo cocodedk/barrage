@@ -22,6 +22,7 @@ soldier on the screen, and a match ends with a story worth retelling.
   unlimited ("airstrikes must be limited, else there is no fun"). In real time an airstrike is over in 1.1 s, so
   unlimited ones would beat everything else.
 - Every round is on a random level out of all 15, whatever the campaign has unlocked.
+- A player who joins during a round brings his own three lives to his team.
 - The controls on the phone must be easy, clean and beautiful.
 - Played only at home, on one Wi-Fi network.
 
@@ -36,7 +37,8 @@ soldier on the screen, and a match ends with a story worth retelling.
 - **Shortest lock: 1 s.** A shotgun blast ends at once, so without this it could fire as fast as a thumb taps.
 - Friendly fire and self-damage stay on, as in the turn game. Weapon numbers stay the same.
 - Lives: each team starts with 3 × the size of the larger team, so 1 against 3 is fair. The drop at the start
-  of the round costs one life per soldier.
+  of the round costs one life per soldier. A late player adds three; the first drop is his, and what is left is
+  shared, so it can bring back teammates who were out.
 - A soldier drops in over a random spot of dry ground. Under the parachute he can steer, cannot be hurt
   and cannot shoot.
 - Wind changes every 20 s, announced 2 s ahead.

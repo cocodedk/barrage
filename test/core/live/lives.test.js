@@ -76,12 +76,19 @@ test('a death after the end decides nothing', () => {
   assert.deepEqual(eventsOf(world, 'death').map((e) => e.decisive), [true, false]);
 });
 
-test('a late joiner enters by the next drop, for a life of his team', () => {
+test('a late joiner brings three lives and enters by the next drop', () => {
   const world = standing([1, 1]);
   joinLive(world, { id: 7, name: 'Late', team: 0, color: '#123456' });
   const late = world.teams[0].units[1];
   runLive(world, DT);
   assert.deepEqual([late.alive, waiting(world)], [false, [7]]);
   runLive(world, DROP_WAIT + 0.1);
-  assert.deepEqual([late.alive, late.chute, world.live.lives], [true, true, [1, 2]]);
+  assert.deepEqual([late.alive, late.chute, world.live.lives], [true, true, [4, 2]]);
+});
+
+test('a late joiner drops in before teammates who were out, and they share what he has left', () => {
+  const world = dying([3, 1], [0, 2], 1, 2);
+  joinLive(world, { id: 7, name: 'Late', team: 0, color: '#123456' });
+  runLive(world, DT);
+  assert.deepEqual(waiting(world), [7, 1, 2]);
 });
