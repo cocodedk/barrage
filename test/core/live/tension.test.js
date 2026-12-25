@@ -27,6 +27,8 @@ test('the rising liquid adds tension', () => {
   const before = tension(world);
   world.liquidY -= 100;
   assert.ok(tension(world) > before);
+  world.liquidY = -100; // over the top of the world
+  assert.equal(tension(world), 1);
 });
 
 test('tension stays within 0..1 and never falls during the tide', () => {

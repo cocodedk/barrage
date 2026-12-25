@@ -85,6 +85,7 @@ test('an own goal does not spill first blood', () => {
 test('knocking somebody into the liquid is a swim', () => {
   const world = standing();
   sink(world, 1, 2);
+  assert.deepEqual(kinds(world), ['kill', 'first-blood', 'swim']);
   assert.deepEqual(callouts(world).at(-1), { type: 'callout', kind: 'swim', unit: 1, victim: 2 });
 });
 

@@ -1,6 +1,7 @@
 // How long a hit counts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { explode } from '../../../src/core/explode.js';
 import { DT, GROUND, eventsOf } from '../helpers.js';
 import { standing, runLive, everyone } from './helpers.js';
 
@@ -42,4 +43,13 @@ test('a second hit by the same soldier starts the 5 s again', () => {
   shootNeighbour(world);
   runLive(world, 3);
   assert.equal(creditNow(world), 1);
+});
+
+test('a blast out of his reach does not start the 5 s again', () => {
+  const world = standing();
+  shootNeighbour(world);
+  runLive(world, 3);
+  explode(world, 1500, GROUND, 40, 50);
+  runLive(world, 3);
+  assert.equal(creditNow(world), null);
 });
