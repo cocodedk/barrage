@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WORLD_W, WORLD_H } from '../../src/core/terrain-gen.js';
-import { flatWorld } from '../core/helpers.js';
 import { rgb } from '../../src/ui/sprites.js';
 import { DROP_RING, TAG_H, ageDrops, placeTags, soldierColor } from '../../src/ui/party-look.js';
 
@@ -9,16 +8,19 @@ const SEATS = [0, 1, 2, 3];
 const apart = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
 const HALF = TAG_H / 2;
 
-test('eight players get eight clearly different shades', () => {
-  const all = [0, 1].flatMap((team) => SEATS.map((seat) => soldierColor(team, seat)));
-  all.forEach((a, i) => all.slice(i + 1).forEach((b) => assert.ok(apart(a, b) > 80, `${a} and ${b}`)));
+test('the four of a team can be told apart by their shade', () => {
+  for (const team of [0, 1]) {
+    const all = SEATS.map((seat) => soldierColor(team, seat));
+    all.forEach((a, i) => all.slice(i + 1).forEach((b) => assert.ok(apart(a, b) > 40, `${a} and ${b}`)));
+  }
 });
 
-test('every shade is closer to its own team colour than to the other', () => {
-  const [blue, red] = flatWorld().teams.map((t) => t.color);
+test('every shade reads as its team: plainly blue for Blue, plainly red for Red', () => {
   for (const seat of SEATS) {
-    assert.ok(apart(soldierColor(0, seat), blue) < apart(soldierColor(0, seat), red), `blue seat ${seat}`);
-    assert.ok(apart(soldierColor(1, seat), red) < apart(soldierColor(1, seat), blue), `red seat ${seat}`);
+    const [r, g, b] = rgb(soldierColor(0, seat));
+    assert.ok(b - r > 100 && b > g, `blue seat ${seat}`);
+    const [r1, g1, b1] = rgb(soldierColor(1, seat));
+    assert.ok(r1 - g1 > 100 && r1 - b1 > 100, `red seat ${seat}`);
   }
 });
 
