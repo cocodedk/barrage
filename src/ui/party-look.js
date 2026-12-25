@@ -8,6 +8,7 @@ const SHADES = [
   ['#1f5cff', '#9fe0ff', '#b58fff', '#12c9a8'],
   ['#ff3b30', '#ffb03a', '#ff96b4', '#a8123c'],
 ];
+export const GONE_COLOR = '#8b909c'; // whose player gave up his seat, and his shade with it
 export const soldierColor = (team, seat) => SHADES[team][seat];
 
 export const TAG_H = 36;

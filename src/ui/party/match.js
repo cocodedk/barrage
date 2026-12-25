@@ -6,7 +6,7 @@ import { MAX_HP } from '../../core/units.js';
 import { pick } from '../../core/rng.js';
 import { createLive, joinLive, stepLive, TEAM_NAMES } from '../../core/live/live.js';
 import { locked, newHands } from '../../core/live/hands.js';
-import { soldierColor } from '../party-look.js';
+import { GONE_COLOR, soldierColor } from '../party-look.js';
 import { newHand, takeMessage, tickInput } from './hand.js';
 
 // What a phone shows in each phase but the fight, where it depends on the soldier.
@@ -14,10 +14,9 @@ const STATES = { lobby: 'lobby', loading: 'lobby', paused: 'paused', ending: 'ov
 const NO_INPUTS = new Map();
 
 export function createMatch(send, rng) {
-  const told = new Map(); // player id -> the last "you" he got, as text
   const m = {
     phase: 'lobby', level: null, world: null,
-    players: new Map(), // id -> { id, name, team, seat, color, here, hand }, in join order
+    players: new Map(), // id -> { id, name, team, seat, color, here, hand, told }, in join order
 
     receive(msg) {
       if (Object.hasOwn(HANDLERS, msg.type)) HANDLERS[msg.type](msg);
@@ -33,6 +32,7 @@ export function createMatch(send, rng) {
     },
     fight() { m.phase = 'fight'; },
     tick(dt) {
+      if (m.phase === 'over') return; // behind the winner only the effects go on
       const inputs = new Map([...m.players.values()].map((p) => [p.id, tickInput(p.hand)]));
       stepLive(m.world, dt, m.phase === 'fight' ? inputs : NO_INPUTS, rng);
       if (m.phase === 'fight' && m.world.live.phase === 'over') m.phase = 'ending';
@@ -45,10 +45,9 @@ export function createMatch(send, rng) {
     // The server is gone, and every seat with it.
     reset() {
       m.players.clear();
-      told.clear();
       Object.assign(m, { phase: 'lobby', world: null });
     },
-    canStart: () => (m.phase === 'lobby' || m.phase === 'over') && bothTeams(),
+    canStart: () => bothTeams(),
     // The server picks him the same way: the first phone in join order that is here.
     master: () => here()[0],
     you,
@@ -59,7 +58,7 @@ export function createMatch(send, rng) {
   const soldierOf = (p) => m.world?.teams[p.team].units.find((u) => u.id === p.id);
 
   function start() {
-    if (!m.canStart()) return;
+    if (!['lobby', 'over'].includes(m.phase) || !bothTeams()) return;
     const level = pick(rng, LEVELS.filter((l) => l !== m.level));
     Object.assign(m, { phase: 'loading', level, world: null });
   }
@@ -74,14 +73,19 @@ export function createMatch(send, rng) {
   const HANDLERS = {
     joined(msg) {
       const p = m.players.get(msg.id) ?? newPlayer(msg);
-      m.players.set(p.id, Object.assign(p, { here: true, hand: newHand() }));
-      told.delete(p.id);
+      m.players.set(p.id, Object.assign(p, { here: true, hand: newHand(), told: null }));
       if (m.world?.live.phase === 'fight' && !soldierOf(p)) joinLive(m.world, p);
     },
     left({ id }) {
       if (m.players.has(id)) Object.assign(m.players.get(id), { here: false, hand: newHand() });
     },
-    gone({ id }) { m.players.delete(id); }, // his soldier stands still until the round ends
+    // His soldier stands still until the round ends.
+    gone({ id }) {
+      const p = m.players.get(id);
+      const u = p && soldierOf(p);
+      if (u) u.color = GONE_COLOR;
+      m.players.delete(id);
+    },
     start,
     again: start,
     pause() {
@@ -95,10 +99,10 @@ export function createMatch(send, rng) {
     const u = soldierOf(p);
     const { weapon, stock } = u?.hands ?? newHands();
     const wait = u && m.world.live.waiting.find((w) => w.unit === u.id)?.left;
-    const inFight = () => (u.alive ? 'alive' : wait == null ? 'out' : 'dead');
+    const inFight = () => (u?.alive ? 'alive' : wait == null ? 'out' : 'dead');
     return {
       id: p.id, hp: u ? u.hp : MAX_HP, weapon, stock, locked: !!u && locked(m.world, u),
-      state: STATES[m.phase] ?? inFight(), wait: wait ?? 0, color: p.color, canStart: m.canStart(),
+      state: STATES[m.phase] ?? inFight(), wait: wait ?? 0, color: p.color, canStart: bothTeams(),
     };
   }
 
@@ -107,8 +111,8 @@ export function createMatch(send, rng) {
     for (const p of here()) {
       const news = you(p);
       const text = JSON.stringify({ ...news, wait: 0 });
-      if (told.get(p.id) === text) continue;
-      told.set(p.id, text);
+      if (p.told === text) continue;
+      p.told = text; // the last "you" he got
       send({ type: 'you', ...news });
     }
   }

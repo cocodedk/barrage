@@ -42,6 +42,16 @@ test('get_state in a round has its level, lives and winner', async () => {
   assert.equal((await ask(m, 'get_state')).winner, 'draw');
 });
 
+test('get_state in a fight also knows a player who was away when it began', async () => {
+  const m = lobby(0, 1, 1);
+  m.receive({ type: 'left', id: 3 });
+  m.receive({ type: 'start' });
+  m.enter();
+  m.fight();
+  const { players } = await ask(m, 'get_state');
+  assert.deepEqual([players[2].connected, players[2].state], [false, 'out']);
+});
+
 test('describe says what is showing and how to join', async () => {
   const d = await ask(lobby(), 'describe');
   assert.equal(d.showing, 'lobby');

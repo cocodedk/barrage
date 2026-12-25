@@ -78,6 +78,7 @@ function load() {
     () => match.phase === 'loading' && match.level === level,
     () => {
       const world = match.enter();
+      refresh(); // back to the lobby when a team has emptied
       return world && createBattle(canvas, world);
     },
     (battle) => {
