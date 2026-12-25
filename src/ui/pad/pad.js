@@ -3,6 +3,7 @@
 // update(you) takes the big screen's "you" message, the only truth about health, weapons, lock and state.
 import { MAX_HP } from '../../core/units.js';
 import { h } from '../screens/dom.js';
+import { TAP_BUZZ } from './constants.js';
 import { createTouches } from './touches.js';
 import { strikeX } from './slingshot.js';
 import { createWeaponRow } from './weapon-row.js';
@@ -11,7 +12,7 @@ import { createVeil } from './veil.js';
 import { createMasterButton } from './master.js';
 
 const LOW_HP = 25;
-const VIBRATE = { press: 12, pick: 12, grab: 10, full: 22, fire: 45, unlock: [16, 40, 28] }; // ms
+const VIBRATE = { press: TAP_BUZZ, pick: TAP_BUZZ, grab: 10, full: 22, fire: 45, unlock: [16, 40, 28] }; // ms
 const KEYS = [
   ['left', 'Walk left', 'M15.5 5.5 L8 12 L15.5 18.5'],
   ['jump', 'Jump', 'M5.5 15.5 L12 8 L18.5 15.5'],
@@ -60,7 +61,10 @@ export function createPad(root, send) {
     touches.pick(id);
     weapons.render(you.stock, touches.weapon);
   }
-  const master = createMasterButton(send);
+  const master = createMasterButton((message) => {
+    navigator.vibrate?.(TAP_BUZZ);
+    send(message);
+  });
   const pad = h('div', 'pad', canvas, area, weapons.el, moves, health, veil.el, master.el);
   root.append(pad);
   const stage = createStage(canvas, area, touches);

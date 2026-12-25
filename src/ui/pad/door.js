@@ -36,7 +36,7 @@ export function createDoor(name, { onJoin, onPlayHere }) {
   const input = h('input', 'door-name');
   Object.assign(input, {
     value: name, maxLength: NAME_MAX, placeholder: 'Your name', ariaLabel: 'Your name', autocomplete: 'off',
-    autocapitalize: 'words', spellcheck: false, enterKeyHint: 'done',
+    autocapitalize: 'words', spellcheck: false, enterKeyHint: 'done', dir: 'auto',
   });
   const line = h('p', 'pad-line');
   line.setAttribute('role', 'status');
@@ -53,6 +53,7 @@ export function createDoor(name, { onJoin, onPlayHere }) {
   const el = h('section', 'door', h('div', 'door-teams', ...teams), h('strong', 'door-title', 'Barrage'), form, line,
     button('pad-big door-here', onPlayHere, 'Play here'));
 
+  let joining = null; // the join that waits for its answer: a second tap changes nothing
   const light = (team) => teams.forEach((b, i) => b.classList.toggle('on', i === team));
   function say(text, notice) {
     line.textContent = text;
@@ -60,8 +61,10 @@ export function createDoor(name, { onJoin, onPlayHere }) {
   }
 
   function pick(team) {
+    if (joining) return joining;
     const typed = input.value.trim();
     if (!typed) {
+      say(FIRST_TIME, true);
       replayClass(form, 'nudge');
       input.focus();
       return undefined;
@@ -69,7 +72,8 @@ export function createDoor(name, { onJoin, onPlayHere }) {
     input.blur();
     light(team);
     say(JOINING, false);
-    return onJoin(typed, team);
+    joining = onJoin(typed, team);
+    return joining;
   }
 
   const door = {
@@ -81,6 +85,7 @@ export function createDoor(name, { onJoin, onPlayHere }) {
       const usual = { join: input.value ? WELCOME_BACK : FIRST_TIME, elsewhere: ELSEWHERE }[view] ?? '';
       say(notice || usual, !!notice);
       light(null);
+      joining = null;
     },
     hide() {
       el.hidden = true;

@@ -91,6 +91,7 @@ button { font: inherit; color: inherit; border: 0; padding: 0; touch-action: non
   background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--me) 34%, transparent), transparent 72cqmax);
 }
 .away .pad-veil { opacity: 1; }
+.pad-veil:has(~ .pad-master:not(.small, [hidden])) { padding-bottom: 92px; } /* the words stay clear of the button */
 .pad-word { font-size: min(26cqh, 17cqw); font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
 .pad-line { margin: 0; font-size: max(18px, 4.6cqmin); font-weight: 600; color: var(--ink-dim); max-width: 88cqw; text-wrap: balance; }
 .pad-veil[data-state="out"] { filter: saturate(0.35); }

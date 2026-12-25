@@ -48,6 +48,15 @@ test('a dropped phone comes back with its token alone', (t) => {
   assert.deepEqual(p.joins().at(-1), { type: 'join', token: JOINED.token });
 });
 
+test('a second tap on a team never makes a second soldier', (t) => {
+  const p = joined(t);
+  p.link.join('Sara', 1); // tapped again before the join screen went away
+  p.line().close();
+  p.wait(RETRY_MS);
+  p.line().open();
+  assert.deepEqual(p.joins().at(-1), { type: 'join', token: JOINED.token });
+});
+
 test('a dropped phone keeps trying until the server answers', (t) => {
   const p = joined(t);
   for (let i = 0; i < 3; i++) {
@@ -134,4 +143,13 @@ test('the tab that stopped takes the soldier back only when asked to', (t) => {
   second.line().close();
   assert.equal(first.joins().at(-1).token, JOINED.token);
   assert.equal(second.heard.at(-1), 'elsewhere');
+});
+
+test('a tab that was about to dial again stops when another tab took the soldier meanwhile', (t) => {
+  const storage = fakeStorage();
+  const first = joined(t, storage);
+  first.line().close();
+  phone(t, storage).line().open();
+  first.wait(RETRY_MS);
+  assert.deepEqual([first.heard.at(-1), first.lines.length], ['elsewhere', 1]);
 });

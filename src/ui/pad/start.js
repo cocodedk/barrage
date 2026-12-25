@@ -1,6 +1,6 @@
 // Starts the phone's page for real: the join screen, the pad behind it, the line to the party server and the tools.
 import { offerTools } from '../webmcp.js';
-import { WS_PATH } from './constants.js';
+import { TAP_BUZZ, WS_PATH } from './constants.js';
 import { createDoor } from './door.js';
 import { createMemory } from './memory.js';
 import { createPad } from './pad.js';
@@ -13,9 +13,13 @@ const NAP_MS = 3000; // the server never cuts a silent phone sooner, so after a 
 export function startParty(root, noServer) {
   const memory = createMemory();
   const tools = new AbortController();
+  const vibrate = (pattern) => navigator.vibrate?.(pattern);
   let pad = null;
   const door = createDoor(memory.name(), {
-    onJoin: (name, team) => session.join(name, team),
+    onJoin(name, team) {
+      vibrate(TAP_BUZZ);
+      return session.join(name, team);
+    },
     onPlayHere: () => session.playHere(),
   });
   root.append(door.el);
@@ -25,7 +29,7 @@ export function startParty(root, noServer) {
     memory,
     door,
     openPad: () => (pad = createPad(root, session.send)),
-    vibrate: (pattern) => navigator.vibrate?.(pattern),
+    vibrate,
     noServer() {
       tools.abort();
       door.el.remove();

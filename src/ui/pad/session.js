@@ -29,12 +29,15 @@ export function createSession({ dial, memory, door, openPad, vibrate, noServer }
   function resume() {
     if (view !== 'playing') door.hide();
     view = 'playing';
+    notice = '';
     play();
   }
   // Back to the join screen; the pad behind it stops.
   function leave(to, why = '') {
     if (you) play({ state: 'lost' });
     you = null;
+    team = null;
+    master = false;
     show(to, why);
     answer();
   }
@@ -50,7 +53,7 @@ export function createSession({ dial, memory, door, openPad, vibrate, noServer }
 
   const heard = {
     none: noServer,
-    open: () => show('join', ''),
+    open: () => leave('join'),
     elsewhere: () => leave('elsewhere'),
     lost() {
       if (!you) return show(view, LOST);

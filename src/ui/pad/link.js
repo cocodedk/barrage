@@ -31,8 +31,8 @@ export function createLink({ dial, memory, hear }) {
     clearTimeout(timer);
     met = true;
     const token = memory.token();
-    if (wanted) ask(wanted);
-    else if (token) ask({ type: 'join', token }); // no team: a token nobody knows any more must not pick one
+    if (token) ask({ type: 'join', token }); // no team: a token nobody knows any more must not pick one
+    else if (wanted) ask(wanted);
     else hear({ type: 'open' });
   }
 
@@ -54,7 +54,7 @@ export function createLink({ dial, memory, hear }) {
     clearTimeout(timer);
     line = null;
     if (!met) hear({ type: 'none' });
-    else if (stay()) timer = setTimeout(connect, RETRY_MS);
+    else if (stay()) timer = setTimeout(again, RETRY_MS);
   }
 
   // Two tabs that both dialled again would throw each other out for ever.
@@ -62,6 +62,10 @@ export function createLink({ dial, memory, hear }) {
     const taken = memory.token() && !memory.mine();
     hear({ type: taken ? 'elsewhere' : 'lost' });
     return !taken;
+  }
+
+  function again() {
+    if (stay()) connect();
   }
 
   function hangUp() {
@@ -97,7 +101,7 @@ export function createLink({ dial, memory, hear }) {
     wake() {
       if (!met) return;
       hangUp();
-      if (stay()) connect();
+      again();
     },
   };
 }

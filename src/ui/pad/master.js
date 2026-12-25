@@ -1,6 +1,7 @@
 // The game master's one button: big between fights, a small Pause in the corner while one runs.
 import { h } from '../screens/dom.js';
 
+export const DOUBLE_TAP_MS = 400; // the second tap of a double tap would undo a pause
 const PAUSE = { label: 'Pause', type: 'pause', small: true };
 const MOVES = {
   lobby: { label: 'Start', type: 'start' },
@@ -21,7 +22,12 @@ export function createMasterButton(send) {
   const el = h('button', 'pad-master');
   el.type = 'button';
   let move = null;
-  el.addEventListener('click', () => send({ type: move.type }));
+  let tapped = -Infinity;
+  el.addEventListener('click', ({ timeStamp }) => {
+    if (timeStamp - tapped < DOUBLE_TAP_MS) return;
+    tapped = timeStamp;
+    send({ type: move.type });
+  });
   return {
     el,
     render(you) {

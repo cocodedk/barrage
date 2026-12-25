@@ -115,3 +115,22 @@ test('a new try to join forgets why the last one failed', async (t) => {
   p.session.join('Sara', 0);
   assert.equal(p.session.look().notice, '');
 });
+
+test('a phone that is in the game has no complaint left from a line lost on the way', (t) => {
+  const p = phone(t);
+  p.line().open();
+  p.session.join('Sara', 0);
+  p.line().close();
+  p.session.wake();
+  p.line().open();
+  p.line().say(JOINED);
+  p.line().say(YOU);
+  assert.equal(p.session.look().notice, '');
+});
+
+test('a phone that is out of the game has no soldier, no team and no Start button', (t) => {
+  const p = seated(t, { master: true });
+  p.line().say({ type: 'closed' });
+  const { you, team, master } = p.session.look();
+  assert.deepEqual([you, team, master], [null, null, false]);
+});
