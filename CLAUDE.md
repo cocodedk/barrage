@@ -24,6 +24,7 @@ design is `docs/superpowers/specs/2026-10-16-artillery-design.md` and the build 
 | `src/main.js` | Boot, game loop (fixed-step logic, rAF render), screen routing. | yes |
 | `test/` | `node:test` suites, named `*.test.js`, mirroring `src/core` and `src/fx`. | no |
 | `index.html` | One full-window canvas that loads `src/main.js`. SEO tags in `<head>`; plain-HTML page text (150-300 words, styled by `src/ui/css/about.css`) below the first screenful. | — |
+| `pad.html`, `src/ui/pad/` | Party mode: the phone's controls. `createPad(root, send)` returns `{ update(you) }`; without a server the page runs its try-out. | yes |
 | `CNAME`, `.nojekyll`, `robots.txt`, `sitemap.xml`, `favicon.svg`, `og.png`, `og.html`, `llms.txt` | GitHub Pages from the `main` root at https://barrage.cocode.dk. | — |
 | `.githooks/`, `.github/` | Hooks (tests, Conventional Commits, owner-locked push) and CI (`node --test`, 200-line check). | — |
 
