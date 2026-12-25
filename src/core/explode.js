@@ -32,11 +32,13 @@ function push(unit, dx, dy, d, strength) {
 }
 
 // The death event for `u` (already marked dead). decisive: it left his team with nobody
-// standing (and, in party mode, without lives), so it is the kill that decides the match (the fx
-// slow motion keys off it). by: the soldier who gets the credit, null if nobody ever hit him.
+// standing (in party mode also without lives, in a round still undecided), so it is the kill that
+// decides the match (the fx slow motion keys off it). by: the soldier who gets the credit, null if
+// nobody ever hit him.
 export function deathEvent(world, u, y = u.y) {
-  const lives = world.live?.lives[u.team] ?? 0;
-  const decisive = lives === 0 && !world.teams[u.team].units.some((v) => v.alive);
+  const { live } = world;
+  const open = !live || (live.phase === 'fight' && live.lives[u.team] === 0);
+  const decisive = open && !world.teams[u.team].units.some((v) => v.alive);
   return { type: 'death', unit: u.id, x: u.x, y, decisive, by: u.lastHitBy };
 }
 

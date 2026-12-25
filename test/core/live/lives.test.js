@@ -18,6 +18,7 @@ const waiting = (world) => world.live.waiting.map((w) => w.unit);
 
 test('uneven teams share the same lives, and the first drop costs one per soldier', () => {
   assert.deepEqual(party([1, 3]).live.lives, [9 - 1, 9 - 3]);
+  assert.deepEqual(party([3, 1]).live.lives, [9 - 3, 9 - 1]);
 });
 
 test('a dead soldier drops back in after 3 s for one life', () => {
@@ -31,6 +32,13 @@ test('a dead soldier drops back in after 3 s for one life', () => {
 
 test('two dead soldiers and one life: only one of them waits', () => {
   assert.deepEqual(waiting(dying([3, 1], [1, 1], 1, 2)), [1]);
+});
+
+test('a life somebody waits for is not free for the next to die', () => {
+  const world = dying([3, 1], [1, 1], 1);
+  everyone(world)[1].hp = 0;
+  runLive(world, DT);
+  assert.deepEqual(waiting(world), [1]);
 });
 
 test('a death is not decisive while the team has lives', () => {
@@ -59,6 +67,13 @@ test('a finished round keeps its winner', () => {
   everyone(world)[1].hp = 0;
   runLive(world, 1);
   assert.deepEqual([world.winner, eventsOf(world, 'win').length], [1, 1]);
+});
+
+test('a death after the end decides nothing', () => {
+  const world = dying([1, 1], [0, 0], 1);
+  everyone(world)[1].hp = 0;
+  runLive(world, DT);
+  assert.deepEqual(eventsOf(world, 'death').map((e) => e.decisive), [true, false]);
 });
 
 test('a late joiner enters by the next drop, for a life of his team', () => {
