@@ -25,7 +25,8 @@ function key([name, label, path]) {
   return { name, el: b };
 }
 
-// Every touch belongs to the element it began on, wherever the thumb wanders.
+// Every touch belongs to the element it began on, wherever the thumb wanders. `lost` comes when it is over,
+// however it ended: after `up`, or alone when the browser took the touch away.
 function track(el, down, move, up, lost) {
   el.addEventListener('pointerdown', (e) => {
     el.setPointerCapture(e.pointerId);
@@ -33,7 +34,7 @@ function track(el, down, move, up, lost) {
   });
   el.addEventListener('pointermove', (e) => el.hasPointerCapture(e.pointerId) && move(e));
   el.addEventListener('pointerup', up);
-  el.addEventListener('pointercancel', lost);
+  el.addEventListener('lostpointercapture', lost);
 }
 
 export function createPad(root, send) {
@@ -101,6 +102,8 @@ export function createPad(root, send) {
     (e) => touches.letGo(e.pointerId),
     (e) => touches.lose(e.pointerId),
   );
+  // Turning the phone moves the area away under the thumb, and what is left of the pull must not fire.
+  new ResizeObserver(() => touches.lose(touches.thumb?.id)).observe(area);
   root.addEventListener('contextmenu', (e) => e.preventDefault()); // a long press is a held button
 
   return {

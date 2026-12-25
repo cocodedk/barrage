@@ -73,7 +73,9 @@ export function createTouches(send, feel) {
       feel('pick');
       const swap = load(id);
       send({ type: 'weapon', weapon: id });
-      if (swap && t.thumb) begin();
+      if (!t.thumb) return;
+      if (swap) resume();
+      else aim(); // the same pull, but the shotgun's power is not the bazooka's
     },
 
     update(you) {
@@ -84,7 +86,7 @@ export function createTouches(send, feel) {
       const swap = load(you.weapon);
       if (alive && locked && !you.locked) feel('unlock');
       locked = you.locked;
-      if (t.thumb && t.ready && (swap || !wasReady)) begin();
+      if (t.thumb && t.ready && (swap || !wasReady)) resume();
     },
   };
 
@@ -100,6 +102,12 @@ export function createTouches(send, feel) {
     const now = [...held.values()].findLast((h) => h.dir)?.dir ?? 0; // a jump by another finger is no stop
     if (now !== dir) send({ type: 'move', dir: now });
     dir = now;
+  }
+
+  // A thumb already down aims from where it is. A tap must be a new one, as lifting a tap cannot be undone.
+  function resume() {
+    if (modeOf(t.weapon) === 'tap') t.thumb = null;
+    else begin();
   }
 
   function begin() {

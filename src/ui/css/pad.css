@@ -34,16 +34,16 @@ button { font: inherit; color: inherit; border: 0; padding: 0; touch-action: non
   position: absolute; top: 8px; left: 14px; right: 14px; height: 8px; border-radius: 4px; overflow: hidden;
   background: rgba(255, 255, 255, 0.09); pointer-events: none;
 }
-.pad-health i { position: absolute; inset: 0; border-radius: 4px; 
+.pad-health i { position: absolute; inset: 0; border-radius: 4px;
   transform: translateX(calc((var(--hp) - 1) * 100%)); }
 .pad-lost { background: #fff; transition: transform 0.5s ease-in 0.35s; }
 .pad-left-hp { background: var(--me); transition: transform 0.12s ease-out; }
 .low .pad-left-hp { animation: low 0.7s ease-in-out infinite alternate; }
 @keyframes low { to { background: color-mix(in srgb, var(--me) 45%, #fff); } }
 
-/* walk and jump */
+/* walk and jump; the padding catches a thumb that lands beside a key, as the eyes are on the big screen */
 .pad-moves {
-  position: absolute; left: calc(var(--edge) - 12px); bottom: 8px; padding: 12px;
+  position: absolute; left: 0; bottom: 0; padding: 12px 56px 20px var(--edge);
   display: grid; grid-template-columns: repeat(4, calc(var(--key) / 2 + 4px)); row-gap: 2px;
 }
 .pad-key {
@@ -108,7 +108,7 @@ button { font: inherit; color: inherit; border: 0; padding: 0; touch-action: non
 @container (orientation: portrait) {
   .pad { --key: clamp(64px, 24cqw, 108px); --edge: 22px; --sun: 50% 53%; }
   .pad-weapons { left: 12px; right: 12px; justify-content: center; flex-wrap: wrap; row-gap: 16px; }
-  .pad-moves { left: calc(var(--edge) - 12px); right: calc(var(--edge) - 12px); bottom: 14px; display: flex; gap: 12px; }
+  .pad-moves { right: 0; padding: 12px var(--edge) 26px; display: flex; gap: 12px; }
   .pad-jump { order: 1; margin-left: auto; }
   .pad-area { inset: 190px 0 calc(var(--key) + 44px); }
 }
