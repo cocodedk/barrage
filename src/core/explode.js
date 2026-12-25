@@ -32,10 +32,13 @@ function push(unit, dx, dy, d, strength) {
 }
 
 // The death event for `u` (already marked dead). decisive: it left his team with nobody
-// standing, so it is the kill that decides the match (the fx slow motion keys off it). by: the
-// soldier who gets the credit, null if nobody ever hit him.
+// standing (in party mode also without lives, in a round still undecided), so it is the kill that
+// decides the match (the fx slow motion keys off it). by: the soldier who gets the credit, null if
+// nobody ever hit him.
 export function deathEvent(world, u, y = u.y) {
-  const decisive = !world.teams[u.team].units.some((v) => v.alive);
+  const { live } = world;
+  const open = !live || (live.phase === 'fight' && live.lives[u.team] === 0);
+  const decisive = open && !world.teams[u.team].units.some((v) => v.alive);
   return { type: 'death', unit: u.id, x: u.x, y, decisive, by: u.lastHitBy };
 }
 
@@ -51,7 +54,8 @@ export function resolveDeaths(world) {
   for (const u of dying) explode(world, u.x, u.y - 8, DEATH_BLAST.r, DEATH_BLAST.damage, u.lastHitBy);
 }
 
-// Carve a crater, hurt and shove every living soldier within r + 8 of (x, y).
+// Carve a crater, hurt and shove every living soldier within r + 8 of (x, y), except those still
+// under a parachute.
 // Damage falls off linearly: damage * (1 - d / r). `by` is the id of the soldier whose blast it
 // is. `direct` (a unit id) takes full damage, for hitscan hits that land on the body edge.
 export function explode(world, x, y, r, damage, by = null, direct = null) {
@@ -60,7 +64,7 @@ export function explode(world, x, y, r, damage, by = null, direct = null) {
   world.events.push({ type: 'crater', x, y, r });
   for (const team of world.teams) {
     for (const u of team.units) {
-      if (!u.alive) continue;
+      if (!u.alive || u.chute) continue;
       const c = bodyCentre(u);
       const d = Math.hypot(c.x - x, c.y - y);
       if (d >= r + REACH && u.id !== direct) continue;
