@@ -9,16 +9,20 @@ const SCHEME = ['http', 'https'].map((s) => `${s}://`);
 
 function walk(path, out = []) {
   if (statSync(path).isDirectory()) {
-    for (const name of readdirSync(path)) walk(join(path, name), out);
+    for (const name of readdirSync(path)) if (name !== 'node_modules') walk(join(path, name), out);
   } else {
     out.push(path);
   }
   return out;
 }
 
-const checked = [...walk(join(root, 'src')), ...walk(join(root, 'test')), join(root, 'index.html')];
+const checked = [
+  ...walk(join(root, 'src')), ...walk(join(root, 'test')),
+  ...walk(join(root, 'server')).filter((f) => !f.endsWith('package-lock.json')),
+  ...readdirSync(root).filter((name) => name.endsWith('.html')).map((name) => join(root, name)),
+];
 
-test('every file in src, test and index.html is under 200 lines', () => {
+test('every file in src, test, server and every root page is under 200 lines', () => {
   for (const f of checked) {
     const lines = readFileSync(f, 'utf8').split('\n').length;
     assert.ok(lines < 200, `${f} has ${lines} lines`);
