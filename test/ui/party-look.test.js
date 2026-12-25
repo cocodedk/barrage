@@ -23,7 +23,10 @@ test('every shade is closer to its own team colour than to the other', () => {
 });
 
 const clash = (a, b) => Math.abs(a.x - b.x) * 2 < a.w + b.w && Math.abs(a.y - b.y) < TAG_H;
-const assertClear = (tags) => tags.forEach((a, i) => tags.slice(i + 1).forEach((b) => assert.ok(!clash(a, b))));
+function assertClear(tags, count) {
+  assert.equal(tags.length, count);
+  tags.forEach((a, i) => tags.slice(i + 1).forEach((b) => assert.ok(!clash(a, b))));
+}
 
 test('a name tag hangs centred under the feet', () => {
   const [tag] = placeTags([{ x: 500, y: 600, w: 120 }]);
@@ -33,14 +36,14 @@ test('a name tag hangs centred under the feet', () => {
 
 test('name tags of soldiers standing together stack instead of overlapping', () => {
   const tags = placeTags(SEATS.map((i) => ({ x: 500 + i * 15, y: 600, w: 120 })));
-  assertClear(tags);
+  assertClear(tags, SEATS.length);
   assert.ok(tags.every((t) => t.y > 600));
 });
 
 test('name tags stay inside the world, also for a crowd in the bottom corner', () => {
   const crowd = SEATS.map((i) => ({ x: WORLD_W - 6 - i, y: WORLD_H - 40, w: 160 }));
   const tags = placeTags([...crowd, { x: 4, y: -60, w: 160 }]);
-  assertClear(tags);
+  assertClear(tags, crowd.length + 1);
   for (const t of tags) {
     assert.ok(t.x - 80 >= 0 && t.x + 80 <= WORLD_W);
     assert.ok(t.y - HALF >= 0 && t.y + HALF <= WORLD_H);
