@@ -1,7 +1,7 @@
-// What only a party soldier wears, in his own shade and sized for a TV across the room: the name tag
-// that is also his health bar, the parachute, the pull of his slingshot and the ring of a drop.
+// What only a party soldier wears, sized for a TV across the room: in his team's colour the name tag
+// that is also his health bar, in his own shade the parachute, the pull of his slingshot and the ring of a drop.
 import { INK, INK_SOFT, shade, roundRect } from './sprites.js';
-import { DROP_RING, TAG_H, ageDrops, placeTags } from './party-look.js';
+import { DROP_RING, TAG_H, ageDrops, placeTags, soldierColor } from './party-look.js';
 import { bodyCentre } from '../core/explode.js';
 import { aimDir } from '../core/weapons.js';
 import { MAX_HP } from '../core/units.js';
@@ -22,10 +22,11 @@ export function drawNameTags(ctx, living) {
     ctx.fill();
     ctx.save();
     ctx.clip();
-    ctx.fillStyle = shade(u.color, -0.45);
+    const color = soldierColor(u.team, 0);
+    ctx.fillStyle = shade(color, -0.2);
     ctx.fillRect(left, top, (w * u.hp) / MAX_HP, TAG_H);
     ctx.restore();
-    ctx.strokeStyle = shade(u.color, 0.2);
+    ctx.strokeStyle = shade(color, 0.3);
     ctx.stroke();
     ctx.fillStyle = '#ffffff';
     ctx.fillText(u.name, x, y + 1);
