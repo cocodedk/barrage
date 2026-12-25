@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WEAPONS, fireWeapon, weaponById } from '../../src/core/weapons.js';
-import { resolveDeaths } from '../../src/core/explode.js';
+import { explode, resolveDeaths } from '../../src/core/explode.js';
 import { stepProjectiles } from '../../src/core/projectiles.js';
 import { makeRng } from '../../src/core/rng.js';
 import { flatWorld, eventsOf, hero, run, DT, GROUND } from './helpers.js';
@@ -39,6 +39,19 @@ test('bomblets belong to whoever threw the cluster bomb', () => {
 
 test('nobody has hit a new soldier', () => {
   assert.equal(hero(flatWorld()).lastHitBy, null);
+});
+
+test('the last of two hits gets the credit', () => {
+  const { world, shooter, victim } = duel();
+  victim.lastHitBy = 1;
+  fireWeapon(world, shooter, weaponById('shotgun'), 1);
+  assert.equal(victim.lastHitBy, shooter.id);
+});
+
+test('a push that costs no HP is credited too', () => {
+  const { world, shooter, victim } = duel();
+  explode(world, victim.x - 45, victim.y - 10, 40, 50, shooter.id);
+  assert.deepEqual([victim.hp, victim.vx > 0, victim.lastHitBy], [100, true, shooter.id]);
 });
 
 test('a fall after a push is credited to the pusher', () => {
