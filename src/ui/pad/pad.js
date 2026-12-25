@@ -8,6 +8,7 @@ import { strikeX } from './slingshot.js';
 import { createWeaponRow } from './weapon-row.js';
 import { createStage } from './stage.js';
 import { createVeil } from './veil.js';
+import { createMasterButton } from './master.js';
 
 const LOW_HP = 25;
 const VIBRATE = { press: 12, pick: 12, grab: 10, full: 22, fire: 45, unlock: [16, 40, 28] }; // ms
@@ -54,11 +55,13 @@ export function createPad(root, send) {
     if (what === 'fire') stage.fire();
     if (what === 'unlock') stage.open();
   });
-  const weapons = createWeaponRow((id) => {
+  const weapons = createWeaponRow(pick);
+  function pick(id) {
     touches.pick(id);
     weapons.render(you.stock, touches.weapon);
-  });
-  const pad = h('div', 'pad', canvas, area, weapons.el, moves, health, veil.el);
+  }
+  const master = createMasterButton(send);
+  const pad = h('div', 'pad', canvas, area, weapons.el, moves, health, veil.el, master.el);
   root.append(pad);
   const stage = createStage(canvas, area, touches);
   const paper = document.createElement('canvas').getContext('2d');
@@ -74,16 +77,15 @@ export function createPad(root, send) {
     return best?.name;
   }
   const lit = new Map(); // pointer id -> the key it lights
-  function press(e, fresh) {
-    const name = keyAt(e, fresh);
+  function press(id, name) {
     if (!name) return;
-    touches.press(e.pointerId, name);
-    lit.set(e.pointerId, name);
+    touches.press(id, name);
+    lit.set(id, name);
     light();
   }
-  function lift(e) {
-    touches.lift(e.pointerId);
-    lit.delete(e.pointerId);
+  function lift(id) {
+    touches.lift(id);
+    lit.delete(id);
     light();
   }
   const light = () => keys.forEach((k) => k.el.classList.toggle('on', [...lit.values()].includes(k.name)));
@@ -94,7 +96,9 @@ export function createPad(root, send) {
     return { x, y: e.clientY - r.y, across: strikeX(x, r.width) };
   }
 
-  track(moves, (e) => press(e, true), (e) => press(e, false), lift, lift);
+  const slide = (fresh) => (e) => press(e.pointerId, keyAt(e, fresh));
+  const lifted = (e) => lift(e.pointerId);
+  track(moves, slide(true), slide(false), lifted, lifted);
   track(
     area,
     (e) => touches.grab(e.pointerId, point(e)),
@@ -107,6 +111,11 @@ export function createPad(root, send) {
   root.addEventListener('contextmenu', (e) => e.preventDefault()); // a long press is a held button
 
   return {
+    press,
+    lift,
+    pick,
+    weapon: () => touches.weapon,
+    fire: (aim) => touches.shoot({ x: area.clientWidth / 2, y: area.clientHeight / 2 }, aim),
     update(next) {
       const alive = next.state === 'alive';
       if (next.color !== you?.color) {
@@ -119,6 +128,7 @@ export function createPad(root, send) {
       touches.update(you);
       weapons.render(you.stock, touches.weapon);
       veil.render(you);
+      master.render(you);
       pad.classList.toggle('away', !alive);
       pad.classList.toggle('locked', you.locked);
       pad.classList.toggle('low', you.hp <= LOW_HP);

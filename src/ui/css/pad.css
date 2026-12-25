@@ -105,15 +105,41 @@ button { font: inherit; color: inherit; border: 0; padding: 0; touch-action: non
 .tick { animation: tick 0.45s cubic-bezier(0.2, 1.5, 0.4, 1); }
 @keyframes tick { from { transform: scale(1.35); opacity: 0.2; } }
 
+/* the game master's button: big under the words, or a small pause in the corner of a fight */
+.pad-big, .pad-master {
+  min-width: 220px; height: 76px; padding: 0 40px; border-radius: 38px; font-size: 28px; font-weight: 800;
+  color: var(--night); background: var(--ink); white-space: nowrap; transition: transform 0.15s, opacity 0.25s;
+}
+.pad-master {
+  position: absolute; left: 50%; bottom: clamp(20px, 9cqh, 90px); translate: -50%;
+  box-shadow: 0 0 46px color-mix(in srgb, var(--me) 75%, transparent);
+}
+:is(.pad-big, .pad-master):active { transform: scale(0.95); }
+.pad-master[hidden] { display: none; }
+.pad-master:disabled { color: var(--ink-dim); background: rgba(255, 255, 255, 0.1); box-shadow: none; }
+.pad-master.small {
+  left: auto; right: 14px; top: 26px; translate: none; min-width: 0; width: 64px; height: 64px; padding: 0;
+  font-size: 0; background: none; box-shadow: none;
+}
+.pad-master.small::before { /* two bars in a quiet disc, smaller than what the finger may hit */
+  content: ""; display: block; width: 44px; height: 44px; margin: auto; border-radius: 50%; opacity: 0.75;
+  background:
+    linear-gradient(var(--ink) 0 0) 16px 50% / 4px 16px no-repeat,
+    linear-gradient(var(--ink) 0 0) 24px 50% / 4px 16px no-repeat,
+    rgba(255, 255, 255, 0.12);
+}
+
 @container (orientation: portrait) {
   .pad { --key: clamp(64px, 24cqw, 108px); --edge: 22px; --sun: 50% 53%; }
   .pad-weapons { left: 12px; right: 12px; justify-content: center; flex-wrap: wrap; row-gap: 16px; }
   .pad-moves { right: 0; padding: 12px var(--edge) 26px; display: flex; gap: 12px; }
   .pad-jump { order: 1; margin-left: auto; }
   .pad-area { inset: 190px 0 calc(var(--key) + 44px); }
+  .pad-master.small { top: 110px; } /* beside the crate weapons */
 }
 
 /* the try-out bar: not part of the pad, and made to look it */
+#tryout:empty { display: none; }
 #tryout {
   display: flex; align-items: center; gap: 12px; height: 34px; padding: 0 14px; font-size: 13px;
   background: #1b1d24; color: #aab0bf; border-bottom: 1px dashed #4a4f5e;

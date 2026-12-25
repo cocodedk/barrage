@@ -6,7 +6,11 @@ const WORDS = {
   out: ['Out', 'No lives left. Cheer for your team!'],
   paused: ['Paused', 'The fight goes on soon.'],
   over: ['It’s over', 'See who won on the big screen.'],
+  lost: ['One moment', 'Finding your soldier again…'],
 };
+// The game master's lines in the lobby.
+const MAY_START = 'Start the fight when everybody has joined.';
+const TOO_FEW = 'You can start when both teams have a player.';
 
 export function createVeil() {
   const word = h('strong', 'pad-word');
@@ -30,7 +34,7 @@ export function createVeil() {
 
   return {
     el,
-    render({ state, wait }) {
+    render({ state, wait, master, canStart }) {
       cancelAnimationFrame(raf);
       const again = el.dataset.state === state;
       el.dataset.state = state;
@@ -40,6 +44,7 @@ export function createVeil() {
         line.textContent = '';
         count();
       } else if (state in WORDS) [word.textContent, line.textContent] = WORDS[state];
+      if (state === 'lobby' && master) line.textContent = canStart ? MAY_START : TOO_FEW;
     },
   };
 }
