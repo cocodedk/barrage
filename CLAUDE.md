@@ -27,6 +27,8 @@ design is `docs/superpowers/specs/2026-10-16-artillery-design.md` and the build 
 | `test/` | `node:test` suites, named `*.test.js`, mirroring `src/core` and `src/fx`. | no |
 | `index.html` | One full-window canvas that loads `src/main.js`. SEO tags in `<head>`; plain-HTML page text (150-300 words, styled by `src/ui/css/about.css`) below the first screenful. | — |
 | `pad.html`, `src/ui/pad/` | Party mode: the phone's controls. `createPad(root, send)` returns `{ update(you) }`; without a server the page runs its try-out. | yes |
+| `party.html`, `src/ui/party/` | Party mode: the big screen, served by `server/`. `match.js` (no DOM) runs the round and tells the phones; `main.js` shows it. WebMCP tools `describe` and `get_state` (`tools.js`). | yes |
+| `server/e2e/` | One screen and two phones in a real Chrome, driven through their WebMCP tools: `npm run e2e` in `server/`. Not part of `node --test`. | - |
 | `CNAME`, `.nojekyll`, `robots.txt`, `sitemap.xml`, `favicon.svg`, `og.png`, `og.html`, `llms.txt` | GitHub Pages from the `main` root at https://barrage.cocode.dk. | — |
 | `.githooks/`, `.github/` | Hooks (tests, Conventional Commits, owner-locked push) and CI (`node --test`, 200-line check). | — |
 

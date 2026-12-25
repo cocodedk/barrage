@@ -21,7 +21,7 @@ function fill(key, make) {
   return gr;
 }
 
-function panel(ctx, x, y, w, h, border = 'rgba(255,255,255,0.16)', r = 16) {
+export function panel(ctx, x, y, w, h, border = 'rgba(255,255,255,0.16)', r = 16) {
   roundRect(ctx, x, y, w, h, r);
   ctx.fillStyle = 'rgba(8,10,18,0.64)';
   ctx.fill();
@@ -30,7 +30,7 @@ function panel(ctx, x, y, w, h, border = 'rgba(255,255,255,0.16)', r = 16) {
   ctx.stroke();
 }
 
-function text(ctx, s, x, y, size, color, align = 'left', weight = 800) {
+export function text(ctx, s, x, y, size, color, align = 'left', weight = 800) {
   ctx.font = `${weight} ${size}px ${FONT}`;
   ctx.textAlign = align;
   ctx.fillStyle = color;
@@ -87,7 +87,7 @@ function timer(ctx, turn, t) {
   ctx.restore();
 }
 
-function wind(ctx, world) {
+export function wind(ctx, world) {
   const x = W / 2 - 160;
   panel(ctx, x, 124, 320, 48, undefined, 14);
   text(ctx, 'WIND', x + 18, 149, 16, 'rgba(255,255,255,0.7)', 'left', 800);

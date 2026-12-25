@@ -65,3 +65,13 @@ test('index.html carries 150 to 300 words of static text and links to cocode.dk'
   assert.ok(words >= 150 && words <= 300, `${words} words in the about section`);
   assert.ok(about.includes('<a href="https://cocode.dk/">'), 'the about section links to cocode.dk');
 });
+
+const party = readFileSync(join(root, 'party.html'), 'utf8');
+
+test('party.html is kept out of search engines', () => {
+  assert.match(party, /<meta name="robots" content="noindex">/);
+});
+
+test('party.html contains no external URLs', () => {
+  for (const s of SCHEME) assert.ok(!party.includes(s), `party.html contains ${s}`);
+});

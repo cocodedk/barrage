@@ -1,29 +1,28 @@
 // One match: the world, its renderer and effects, and the fixed-step logic that drives it.
-// Logic runs in 1/60 s ticks from an accumulator; each tick's dt is scaled by fx.timeScale
-// (slow motion). Events drain every tick into fx, audio and the terrain canvas.
-import { createWorld, stepWorld, TICK } from '../core/world.js';
+// Events drain every tick into fx, audio and the terrain canvas.
+import { createWorld, stepWorld } from '../core/world.js';
 import { endMatch } from '../core/turns.js';
 import { aiTick, createAi } from '../core/ai.js';
 import { inFlight } from '../core/weapons.js';
 import { makeRng } from '../core/rng.js';
-import { createFx, stepFx } from '../fx/fx.js';
-import { applyEvent } from '../fx/react.js';
+import { createFx } from '../fx/fx.js';
 import { createCamera, stepCamera } from '../fx/camera.js';
 import { createView, drawFrame, replayTerrain, warmFrame } from './view.js';
 import { play, soundForEvent } from './audio.js';
 import { createControls, humanIntents, resetControls } from './controls.js';
 import { endTick } from './input.js';
+import { fxRng, runTicks, showEvent } from './run.js';
 import { unlockLevel } from './storage.js';
 
-const MAX_STEPS = 6; // per frame; beyond this the game slows instead of spiralling
 const ATTRACT_SKILL = 0.75;
+const ATTRACT_REST = 3; // s the title battle stands still once it is over
 
 // opts.attract: AI vs AI with no HUD and no sound (the title screen's backdrop).
 // m.pilot (set by the demo) supplies every tick's intents in place of the AI or the player.
 export function createMatch(canvas, level, mode, seed, opts = {}) {
   const m = {
     level, mode, seed, attract: !!opts.attract, rng: makeRng(seed),
-    fxRng: makeRng(seed ^ 0x9e3779b9), // effects draw from their own stream
+    fxRng: fxRng(seed),
     controls: createControls(), pilot: null, replays: 0,
   };
   freshRun(m, m.rng);
@@ -42,10 +41,11 @@ function freshRun(m, worldRng) {
   Object.assign(m, { fx: createFx(), cam: createCamera(), ai: createAi(), acc: 0, overTime: 0 });
 }
 
-// The title battle is over: fight it again on the same battlefield. The same seed grows the
+// Once the title battle is over, fight it again on the same battlefield. The same seed grows the
 // same ground, so the view restores its kept bake rather than baking again; a fresh rng makes
 // it a new battle.
 export function replayAttract(m) {
+  if (m.world.winner == null || m.overTime <= ATTRACT_REST) return;
   freshRun(m, makeRng(m.seed));
   m.rng = makeRng(m.seed + ++m.replays);
   replayTerrain(m.view);
@@ -55,8 +55,7 @@ export function replayAttract(m) {
 function drain(m) {
   const { world } = m;
   for (const ev of world.events) {
-    applyEvent(m.fx, ev, m.fxRng, world.level, world);
-    if (ev.type === 'crater') m.view.onCrater(ev.x, ev.y, ev.r);
+    showEvent(m, ev);
     if (ev.type === 'turn') resetControls(m.controls); // the next airstrike marker starts at the new soldier
     if (m.attract) continue;
     if (ev.type === 'win' && m.mode === 'campaign' && ev.winner === 0) unlockLevel(m.level.id + 1); // saved now, not when the card shows
@@ -83,15 +82,7 @@ function tick(m, input, dt) {
 
 // Advance by one real frame. input is null when nobody may play (attract mode, pause).
 export function stepMatch(m, realDt, input) {
-  m.acc += realDt;
-  let n = 0;
-  while (m.acc >= TICK && n < MAX_STEPS) {
-    tick(m, input, TICK * m.fx.timeScale);
-    m.acc -= TICK;
-    n++;
-  }
-  if (n === MAX_STEPS) m.acc = 0;
-  stepFx(m.fx, realDt, m.world.terrain);
+  runTicks(m, realDt, (dt) => tick(m, input, dt));
   if (m.world.winner != null) m.overTime += realDt;
 }
 

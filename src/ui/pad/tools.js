@@ -2,6 +2,7 @@
 import { WEAPONS, weaponById } from '../../core/weapons.js';
 import { given, refuse } from '../webmcp.js';
 import { NAME_MAX, TEAM_NAMES } from './constants.js';
+import { MASTER_LABELS, masterMove } from './master.js';
 import { NO_THUMB, modeOf } from './touches.js';
 import { carried } from './weapon-row.js';
 
@@ -103,6 +104,16 @@ export function padTools({ session, door, pad }) {
     return { ok: true, weapon };
   }
 
+  async function runGame(input) {
+    const { view, master, you } = session.look();
+    const move = view === 'playing' && masterMove({ ...you, master });
+    if (!move) return refuse('Only the game master has a button, and only in a game.');
+    if (given(input).button !== move.label) return refuse('The button says something else now.', { button: move.label });
+    if (!move.ready) return refuse('Both teams need a player first.');
+    session.send({ type: move.type });
+    return { ok: true };
+  }
+
   return [{
     name: 'describe',
     title: 'What the phone shows',
@@ -150,5 +161,14 @@ export function padTools({ session, door, pad }) {
       x: number('Airstrike only, and needed there: 0 is the left edge of the world, 1 the right.'),
     }),
     execute: fire,
+  }, {
+    name: 'run_game',
+    title: 'Start, pause or play again',
+    description: 'Presses the game master\'s one button, which says Start or Play again between fights, and Pause or '
+      + 'Continue during one.',
+    inputSchema: schema({
+      button: { type: 'string', enum: MASTER_LABELS, description: 'What the button says now.' },
+    }, ['button']),
+    execute: runGame,
   }];
 }

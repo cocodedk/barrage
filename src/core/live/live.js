@@ -13,7 +13,7 @@ import { stepCredit } from './credit.js';
 import { newRecord, stepCallouts } from './callouts.js';
 import { calmWind, stepWind, stepTide } from './tide.js';
 
-const TEAM_NAMES = ['Blue', 'Red'];
+export const TEAM_NAMES = ['Blue', 'Red'];
 
 // Not in the world until a drop brings him in.
 const createSoldier = ({ id, name, team, color }) => ({

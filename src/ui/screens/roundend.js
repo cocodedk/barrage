@@ -5,7 +5,7 @@ import { LEVELS } from '../../core/levels.js';
 const ARM_MS = 400; // fire-button mashing at the deciding blast must not skip the card
 const CONFETTI = ['#ffd24a', '#ff5a8a', '#4ad8ff', '#7dff6a', '#ffffff', '#ff9a2e', '#b78bff'];
 
-function confetti(n = 70) {
+export function confetti(n = 70) {
   const box = h('div', 'confetti');
   for (let i = 0; i < n; i++) {
     const p = h('i');
