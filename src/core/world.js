@@ -6,7 +6,7 @@ import { newTurnState, beginTurn, applyIntents, stepTurn, activeUnit } from './t
 import { resolveDeaths } from './explode.js';
 
 const UNITS_PER_TEAM = 3;
-const TEAM_COLORS = ['#3aa0ff', '#ff5252'];
+export const TEAM_COLORS = ['#3aa0ff', '#ff5252'];
 
 function shuffle(list, rng) {
   for (let i = list.length - 1; i > 0; i--) {
