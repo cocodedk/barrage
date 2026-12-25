@@ -15,5 +15,12 @@ export function pullAim(from, to) {
   return { a: Math.atan2(dy, 0 - dx), p: Math.min(1, (pull - DEAD_ZONE) / (FULL_PULL - DEAD_ZONE)) };
 }
 
+// The other way round: where a pull that began at `from` ends when it aims at `a` with power `p`. The hair more
+// keeps rounding from dropping a pull of no power into the dead zone.
+export function pullFor(from, { a, p }) {
+  const pull = DEAD_ZONE + p * (FULL_PULL - DEAD_ZONE) + 1e-6;
+  return { x: from.x - Math.cos(a) * pull, y: from.y + Math.sin(a) * pull };
+}
+
 // Where a touch at `x` in an area `width` px wide lies across the world, 0..1.
 export const strikeX = (x, width) => clamp((x - STRIP_INSET) / (width - 2 * STRIP_INSET), 0, 1);

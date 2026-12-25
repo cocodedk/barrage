@@ -3,20 +3,26 @@
 <head>
   <!-- The phone's controls for party mode. Reached by the QR code on the big screen, so not for search engines. -->
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-content">
   <title>Barrage: your controls</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#05060b">
   <meta name="color-scheme" content="dark">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="src/ui/css/pad.css">
+  <link rel="stylesheet" href="src/ui/css/pad-join.css">
 </head>
 <body>
   <div id="tryout"></div>
   <main id="pad"></main>
   <script type="module">
+    import { startParty } from './src/ui/pad/start.js';
     import { startTryout } from './src/ui/pad/tryout.js';
-    startTryout(document.getElementById('pad'), document.getElementById('tryout'));
+    // pad.html?try, or no party server on this address: the controls alone, to play with.
+    const root = document.getElementById('pad');
+    const tryout = () => startTryout(root, document.getElementById('tryout'));
+    if (new URLSearchParams(location.search).has('try')) tryout();
+    else startParty(root, tryout);
   </script>
 </body>
 </html>
