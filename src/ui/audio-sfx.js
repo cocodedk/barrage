@@ -87,4 +87,53 @@ export const SFX = {
   denied(a) {
     tone(a, 'square', 180, 120, a.t, 0.16, 0.12);
   },
+
+  // The party's own. A callout's sting is named after its kind.
+  drum(a, { power }) { // power 0..1; even the hardest hit stays under a small explosion
+    tone(a, 'sine', 120, 45, a.t, 0.2, 0.55 * power);
+    tone(a, 'triangle', 210, 80, a.t, 0.09, 0.26 * power); // the skin, for a TV without a subwoofer
+  },
+  whistle(a) { // something is falling
+    tone(a, 'sine', 2300, 620, a.t, 1.2, 0.2, 0.05);
+    tone(a, 'sine', 2330, 640, a.t, 1.2, 0.1, 0.05);
+  },
+  tide(a) { // siren: three slow whoops
+    for (const s of [0, 0.7, 1.4]) {
+      tone(a, 'sawtooth', 330, 760, a.t + s, 0.6, 0.3, 0.3);
+      tone(a, 'square', 333, 768, a.t + s, 0.6, 0.1, 0.3);
+    }
+  },
+  count(a) {
+    tone(a, 'square', 440, 440, a.t, 0.16, 0.2);
+    tone(a, 'sine', 880, 880, a.t, 0.2, 0.25);
+  },
+  go(a) {
+    for (const f of [880, 1109, 1319]) tone(a, 'square', f, f, a.t, 0.6, 0.12);
+    hiss(a, a.t, 0.5, 0.25, 'bandpass', 900, 5000, 0.8, 0.02);
+  },
+  'first-blood'(a) { // a brass hit
+    for (const f of [110, 165, 220, 277]) tone(a, 'sawtooth', f, f * 0.97, a.t, 0.9, 0.14, 0.02);
+    hiss(a, a.t, 0.3, 0.3, 'lowpass', 4000, 300);
+  },
+  double(a) { // two stabs, the second one higher
+    [330, 494].forEach((f, i) => {
+      for (const k of [1, 1.5]) tone(a, 'sawtooth', f * k, f * k, a.t + i * 0.15, 0.3 + i * 0.25, 0.16);
+    });
+  },
+  revenge(a) { // dun, dun, DUN
+    [196, 185, 147].forEach((f, i) => {
+      for (const k of [1, 2]) tone(a, 'sawtooth', f * k, f * k, a.t + i * 0.2, i === 2 ? 0.9 : 0.18, 0.18);
+    });
+  },
+  'own-goal'(a) { // a sad trombone
+    [311, 294, 277, 262].forEach((f, i) => tone(a, 'sawtooth', f, i === 3 ? 185 : f * 0.99, a.t + i * 0.24, i === 3 ? 0.9 : 0.24, 0.2, 0.03));
+  },
+  swim(a) { // bubbles
+    [280, 420, 340, 520, 640].forEach((f, i) => tone(a, 'sine', f, f * 2.2, a.t + i * 0.11, 0.12, 0.28));
+  },
+  'last-stand'(a) { // a bell, twice
+    for (const s of [0, 0.7]) {
+      for (const [f, peak] of [[196, 0.3], [392, 0.16], [523, 0.14], [784, 0.08]]) tone(a, 'sine', f, f, a.t + s, 1.4, peak);
+    }
+  },
 };

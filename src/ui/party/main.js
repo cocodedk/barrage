@@ -79,7 +79,7 @@ function load() {
     () => {
       const world = match.enter();
       refresh(); // back to the lobby when a team has emptied
-      return world && createBattle(canvas, world);
+      return world && createBattle(canvas, world, send);
     },
     (battle) => {
       app.battle = battle;

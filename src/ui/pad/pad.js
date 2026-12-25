@@ -2,7 +2,7 @@
 // the health bar. createPad(root, send) builds them in `root`; send(message) gets what the thumbs do, and
 // update(you) takes the big screen's "you" message, the only truth about health, weapons, lock and state.
 import { MAX_HP } from '../../core/units.js';
-import { h } from '../screens/dom.js';
+import { h, replayClass } from '../screens/dom.js';
 import { TAP_BUZZ } from './constants.js';
 import { createTouches } from './touches.js';
 import { strikeX } from './slingshot.js';
@@ -10,6 +10,7 @@ import { createWeaponRow } from './weapon-row.js';
 import { createStage } from './stage.js';
 import { createVeil } from './veil.js';
 import { createMasterButton } from './master.js';
+import { flashFor } from './flash.js';
 
 const LOW_HP = 25;
 const VIBRATE = { press: TAP_BUZZ, pick: TAP_BUZZ, grab: 10, full: 22, fire: 45, unlock: [16, 40, 28] }; // ms
@@ -128,6 +129,11 @@ export function createPad(root, send) {
         pad.style.setProperty('--me', next.color);
       }
       if (next.state !== you?.state) stage.show(alive);
+      const flash = flashFor(you, next);
+      if (flash) {
+        pad.style.setProperty('--flash', flash);
+        replayClass(pad, 'flash');
+      }
       you = next;
       touches.update(you);
       weapons.render(you.stock, touches.weapon);
