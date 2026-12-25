@@ -21,5 +21,6 @@ for (const [name, above, alive] of [['above the liquid is safe', 40, true], ['do
     u.chute = true; // so that only the liquid can hurt him, not the fall
     runLive(world, 2);
     assert.deepEqual([u.alive, eventsOf(world, 'splash').length], [alive, alive ? 0 : 1]);
+    assert.ok(Math.abs(u.y - Math.min(bottom, world.liquidY)) < 10, `he fell to ${u.y}`);
   });
 }
